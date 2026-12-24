@@ -1,0 +1,15 @@
+# Material local que no se sube a GitHub
+/back/
+/ejemplos/
+/multimedia/
+/doc/
+/ejercicios/
+
+# Prácticas de cursos anteriores
+/practicas/2023-2024/
+/practicas/2024-2025/
+
+# Varios
+*.pptx
+.DS_Store
+upload.sh
