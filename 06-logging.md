@@ -105,7 +105,7 @@ public class RepositorioFunkos
 {
     private static final Logger logger = LoggerFactory.getLogger(RepositorioFunkos.class);
 
-    public void anadir(Funko funko)
+    public void add(Funko funko)
     {
         logger.info("Añadiendo la figura {} al catálogo", funko.Nombre());
         // ... guardar el funko
@@ -143,7 +143,7 @@ public void procesar(Funko funko)
 
     try
     {
-        guardar(funko);
+        save(funko);
         logger.info("Figura {} guardada correctamente", funko.Nombre());
     }
     catch (SQLException e)
@@ -268,7 +268,7 @@ public class RepositorioFunkos
 
     private final List<Funko> funkos = new ArrayList<>();
 
-    public void anadir(Funko funko)
+    public void add(Funko funko)
     {
         logger.info("Añadiendo la figura {} de la categoría {}", funko.Nombre(), funko.Categoria());
         funkos.add(funko);

@@ -147,7 +147,7 @@ public interface ProductosDao
     List<Producto> findByCategoria(@Bind("categoria") String categoria);
 
     @SqlUpdate("UPDATE productos SET precio = :precio WHERE id = :id")
-    int actualizarPrecio(@Bind("id") long id, @Bind("precio") double precio);
+    int updatePrice(@Bind("id") long id, @Bind("precio") double precio);
 
     @SqlUpdate("DELETE FROM productos WHERE id = :id")
     int delete(@Bind("id") long id);
@@ -184,7 +184,7 @@ public interface ProductosDao
 {
     @SqlUpdate("INSERT INTO productos (nombre, categoria, precio, stock) " +
                "VALUES (:nombre, :categoria, :precio, :stock)")
-    long guardar(@Bind("nombre") String nombre,
+    long save(@Bind("nombre") String nombre,
                  @Bind("categoria") String categoria,
                  @Bind("precio") double precio,
                  @Bind("stock") int stock);
@@ -208,7 +208,7 @@ public interface ProductosDao
     @SqlUpdate("INSERT INTO productos (nombre, categoria, precio, stock) " +
                "VALUES (:nombre, :categoria, :precio, :stock)")
     @GetGeneratedKeys
-    long guardar(@Bind("nombre") String nombre,
+    long save(@Bind("nombre") String nombre,
                  @Bind("categoria") String categoria,
                  @Bind("precio") double precio,
                  @Bind("stock") int stock);
@@ -231,14 +231,14 @@ Los agregados (`COUNT`, `AVG`, `MAX`, `MIN`) se devuelven como primitivas, y la 
 Si un proceso graba dos tablas y falla en la segunda, la base de datos debe quedar como estaba. `inTransaction` envuelve las operaciones y confirma solo si todo ha ido bien:
 
 ```java
-public void importarYActualizar(List<Producto> productos)
+public void importAndUpdate(List<Producto> productos)
 {
     jdbi.useHandle(handle -> {
         handle.useTransaction(transaction -> {
             var dao = transaction.attach(ProductosDao.class);
 
-            productos.forEach(dao::guardar);
-            dao.actualizarPrecio(1, 59.99);
+            productos.forEach(dao::save);
+            dao.updatePrice(1, 59.99);
 
             // Si algo lanza excepción aquí, no se confirma nada
         });
@@ -316,14 +316,14 @@ public interface FunkosDao
     @SqlUpdate("INSERT INTO funkos (nombre, categoria, anio, precio, activo) " +
                "VALUES (:nombre, :categoria, :anio, :precio, :activo)")
     @GetGeneratedKeys
-    long guardar(@Bind("nombre") String nombre,
+    long save(@Bind("nombre") String nombre,
                  @Bind("categoria") String categoria,
                  @Bind("anio") int anio,
                  @Bind("precio") double precio,
                  @Bind("activo") boolean activo);
 
     @SqlQuery("SELECT COUNT(*) FROM funkos WHERE activo = 1")
-    long contarActivos();
+    long countActive();
 }
 ```
 

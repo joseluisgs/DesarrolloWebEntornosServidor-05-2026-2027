@@ -107,22 +107,22 @@ import org.springframework.web.bind.annotation.RestController;
 public class ProductosController
 {
     @GetMapping            // GET /productos
-    public List<Producto> listar() { ... }
+    public List<Producto> findAll() { ... }
 
     @GetMapping("/{id}")   // GET /productos/3
-    public Producto porId(long id) { ... }
+    public Producto findById(long id) { ... }
 
     @PostMapping           // POST /productos
-    public Producto crear(Producto producto) { ... }
+    public Producto create(Producto producto) { ... }
 
     @PutMapping("/{id}")   // PUT /productos/3
-    public Producto actualizar(long id, Producto producto) { ... }
+    public Producto update(long id, Producto producto) { ... }
 
     @PatchMapping("/{id}") // PATCH /productos/3
     public Producto actualizarParcial(long id, Producto parcial) { ... }
 
     @DeleteMapping("/{id}")// DELETE /productos/3
-    public void borrar(long id) { ... }
+    public void delete(long id) { ... }
 }
 ```
 
@@ -145,14 +145,14 @@ public class ProductosController
 {
     // 1) Parámetro de ruta: el hueco de la URL
     @GetMapping("/{id}")
-    public Producto porId(@PathVariable long id)
+    public Producto findById(@PathVariable long id)
     {
-        return buscar(id);
+        return find(id);
     }
 
     // 2) Parámetro de consulta: ?nombre=teclado
     @GetMapping
-    public List<Producto> buscar(@RequestParam(required = false) String nombre,
+    public List<Producto> find(@RequestParam(required = false) String nombre,
                                  @RequestParam(defaultValue = "0") int pagina)
     {
         return filtrar(nombre, pagina);
@@ -160,9 +160,9 @@ public class ProductosController
 
     // 3) Cuerpo de la petición: el JSON convertido a objeto
     @PostMapping
-    public Producto crear(@RequestBody Producto producto)
+    public Producto create(@RequestBody Producto producto)
     {
-        return guardar(producto);
+        return save(producto);
     }
 }
 ```
@@ -184,22 +184,22 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 
 @GetMapping("/{id}")
-public ResponseEntity<Producto> porId(@PathVariable long id)
+public ResponseEntity<Producto> findById(@PathVariable long id)
 {
-    return buscar(id)
+    return find(id)
             .map(ResponseEntity::ok)                                  // 200 con cuerpo
             .orElseGet(() -> ResponseEntity.notFound().build());      // 404 sin cuerpo
 }
 
 @PostMapping
-public ResponseEntity<Producto> crear(@RequestBody Producto producto)
+public ResponseEntity<Producto> create(@RequestBody Producto producto)
 {
-    Producto guardado = guardar(producto);
+    Producto guardado = save(producto);
     return ResponseEntity.status(HttpStatus.CREATED).body(guardado);  // 201 con el creado
 }
 
 @DeleteMapping("/{id}")
-public ResponseEntity<Void> borrar(@PathVariable long id)
+public ResponseEntity<Void> delete(@PathVariable long id)
 {
     borrarPorId(id);
     return ResponseEntity.noContent().build();                        // 204 sin contenido
@@ -237,19 +237,19 @@ public class ProductosController
     private long siguienteId = 1;
 
     @GetMapping
-    public List<Producto> listar()
+    public List<Producto> findAll()
     {
         return new ArrayList<>(almacen.values());
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<Producto> porId(@PathVariable long id)
+    public ResponseEntity<Producto> findById(@PathVariable long id)
     {
         return ResponseEntity.of(almacen.get(id));   // vacío → 404
     }
 
     @PostMapping
-    public ResponseEntity<Producto> crear(@RequestBody Producto producto)
+    public ResponseEntity<Producto> create(@RequestBody Producto producto)
     {
         long id = siguienteId++;
         Producto nuevo = new Producto(id, producto.Nombre(), producto.Categoria(), producto.Precio());
@@ -258,7 +258,7 @@ public class ProductosController
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<Producto> actualizar(@PathVariable long id, @RequestBody Producto producto)
+    public ResponseEntity<Producto> update(@PathVariable long id, @RequestBody Producto producto)
     {
         if (!almacen.containsKey(id))
         {
@@ -270,7 +270,7 @@ public class ProductosController
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> borrar(@PathVariable long id)
+    public ResponseEntity<Void> delete(@PathVariable long id)
     {
         return almacen.remove(id) != null
                 ? ResponseEntity.noContent().build()
@@ -312,7 +312,7 @@ O con Postman, que da la misma petición con botones y guarda la colección para
 - **`ResponseEntity` cuando haya código que elegir**: `201`, `204` y `404` no salen solos.
 - **Los controladores no guardan estado de negocio**: el mapa de ejemplo es didáctico; en un proyecto real, esa lógica vive en un servicio (punto 16).
 - **Prueba los cinco verbos** antes de dar por bueno un controlador.
-- **Nombres de método expresivos**: `listar`, `porId`, `crear`, `actualizar`, `borrar`.
+- **Nombres de método expresivos**: `findAll`, `findById`, `create`, `update`, `delete`.
 
 ## 15.9. Reto: CRUD completo de FunkoApp
 
@@ -341,7 +341,7 @@ public class FunkosController
     private long siguienteId = 1;
 
     @GetMapping
-    public List<Funko> listar()
+    public List<Funko> findAll()
     {
         return new ArrayList<>(almacen.values());
     }
@@ -351,7 +351,7 @@ public class FunkosController
 ### 15.9.4. Retos
 
 1. **En papel primero:** dibuja la tabla de endpoints del apartado 15.5 adaptada a `funkos` y anota el código de estado de cada operación
-2. Escribe el controlador completo con los cinco verbos: `listar`, `porId`, `crear`, `actualizar` y `borrar`
+2. Escribe el controlador completo con los cinco verbos: `findAll`, `findById`, `create`, `update` y `delete`
 3. Añade `@RequestBody` al alta y al alta masiva, y comprueba que un JSON mal formado responde `400`
 4. Arranca con `.\\gradlew.bat bootRun` y prueba las cinco operaciones con `Invoke-WebRequest`, anotando el código de cada una
 5. Comprueba que `DELETE` sobre un id inexistente devuelve `404` y no `204`

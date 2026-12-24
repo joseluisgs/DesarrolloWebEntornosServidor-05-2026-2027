@@ -236,7 +236,7 @@ public interface RepositorioFunkos
      *
      * @return lista de productos, vacía si no hay ninguno
      */
-    List<Funko> obtenerTodos();
+    List<Funko> findAll();
 
     /**
      * Busca un producto por su identificador.
@@ -245,7 +245,7 @@ public interface RepositorioFunkos
      * @return el producto encontrado
      * @throws FiguraNoEncontradaException si no existe ningún producto con ese id
      */
-    Funko buscarPorId(long id);
+    Funko findById(long id);
 }
 ```
 
@@ -329,9 +329,9 @@ El repositorio sigue en memoria, pero su interfaz es la primera que llevará Jav
 ```java
 public interface RepositorioFunkos
 {
-    void anadir(Funko funko);
+    void add(Funko funko);
 
-    List<Funko> obtenerTodos();
+    List<Funko> findAll();
 
     List<Funko> porCategoria(String categoria);
 }

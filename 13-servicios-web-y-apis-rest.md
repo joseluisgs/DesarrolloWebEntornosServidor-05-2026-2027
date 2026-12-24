@@ -2,7 +2,10 @@
   - [13.1. Qué es un servicio web](#131-qué-es-un-servicio-web)
   - [13.2. REST: cómo se organizan los servicios modernos](#132-rest-cómo-se-organizan-los-servicios-modernos)
   - [13.3. Recursos, rutas y códigos de estado](#133-recursos-rutas-y-códigos-de-estado)
-  - [13.4. Spring Boot: el marco de la segunda mitad](#134-spring-boot-el-marco-de-la-segunda-mitad)
+  - [13.4. Spring y Spring Boot: el marco](#134-spring-y-spring-boot-el-marco)
+    - [13.4.1. Qué es Spring](#1341-qu%C3%A9-es-spring)
+    - [13.4.2. Módulos y proyectos](#1342-m%C3%B3dulos-y-proyectos)
+    - [13.4.3. Qué añade Spring Boot](#1343-qu%C3%A9-a%C3%B1ade-spring-boot)
   - [13.5. El primer servicio: estructura y punto de entrada](#135-el-primer-servicio-estructura-y-punto-de-entrada)
   - [13.6. El primer controlador REST](#136-el-primer-controlador-rest)
   - [13.7. Arrancar y probar el servicio](#137-arrancar-y-probar-el-servicio)
@@ -90,18 +93,72 @@ Los códigos de estado son el contrato con quien consume:
 
 📌 **Ejemplo real:** la API de GitHub devuelve `404` cuando un repositorio no existe y `403` cuando no tienes permiso para verlo; cualquier cliente puede reaccionar sin leer una sola línea del cuerpo.
 
-## 13.4. Spring Boot: el marco de la segunda mitad
+## 13.4. Spring y Spring Boot: el marco
 
-Spring es el ecosistema de Java para servicios, y Spring Boot es su forma moderna: convención sobre configuración. En lugar de montar XMLs y declarar cada pieza, Boot deduce qué necesitas a partir de las dependencias que llevas en el proyecto.
+El apartado entero se escribe sobre dos nombres que conviene tener claros desde el principio, porque todo lo que viene después es código de Spring ejecutado con Spring Boot.
 
-Sus cuatro promesas:
+### 13.4.1. Qué es Spring
 
-- **Servidor embebido**: Tomcat viaja dentro de tu aplicación; no hay que instalarlo ni configurarlo.
-- **Autoconfiguración**: si añades el starter web, configura MVC, JSON y el puerto por ti.
-- **Starters**: dependencias con nombre de tarea, `spring-boot-starter-webmvc` trae todo lo necesario para responder HTTP.
-- **Arranque único**: `bootRun` compila y lanza el servicio con un solo comando.
+[Spring](https://spring.io/) es un marco de trabajo (framework) de código abierto para el desarrollo de aplicaciones en la plataforma JVM. Nació para reducir la complejidad del desarrollo en servidor y se apoya en seis capacidades:
 
-El proyecto nace en Spring Initializr, tal como viste en el punto 0: tipo Gradle (Kotlin DSL), Java 25, paquete propio y el starter de web.
+| Capacidad | Qué aporta |
+|-----------|-----------|
+| **Inversión de Control (IoC)** | Spring crea y gestiona los objetos; tus clases no las instancian unas a otras |
+| **AOP** | Funcionalidad transversal (registro, transacciones, seguridad) declarativa, sin meterla en cada método |
+| **Integración de base de datos** | Abstracción sobre JDBC y ORM para no atarse a un motor |
+| **Transacciones** | Gestión declarada con una anotación, como verás en el punto 25 |
+| **Middleware** | Integración con JMS y otras tecnologías de mensajería |
+| **Testing** | Soporte de pruebas de unidad y de integración desde el primer día |
+
+La primera de ellas, la IoC, es la que sostiene todo lo demás: en vez de que tu código cree lo que necesita (`new Repositorio()`), el contenedor se lo da cuando lo pide. Ese principio es exactamente el que estudiaste en el punto 16.
+
+> 💡 **Analogía:** antes de Spring, cada clase fabricaba sus propias herramientas; Spring es el taller que las tiene y las entrega a quien las pide, con la herramienta adecuada para cada oficio.
+
+### 13.4.2. Módulos y proyectos
+
+Spring está diseñado de forma modular: eliges solo lo que necesitas. Los módulos del núcleo y los proyectos que lo extienden:
+
+| Módulo | Para qué |
+|--------|----------|
+| **Spring Core** | El corazón: IoC y DI. Sin él, no hay nada más |
+| **Spring AOP** | Aspectos: ejecutar código antes, después o alrededor de un método |
+| **Spring JDBC / DAO** | Abstracción sobre las operaciones de bajo nivel de JDBC |
+| **Spring ORM** | Integración con JPA y Hibernate |
+| **Spring Web MVC** | Aplicaciones web y APIs con el patrón Modelo-Vista-Controlador |
+| **Spring WebFlux** | Versión reactiva, no bloqueante, para alta concurrencia |
+
+Y sobre esos módulos, los proyectos que usarás en la unidad:
+
+| Proyecto | Qué aporta | Dónde se ve |
+|----------|-----------|-------------|
+| **Spring Boot** | Creación y ejecución de aplicaciones sin fricción | Este apartado entero |
+| **Spring Security** | Autenticación y autorización | Puntos 26 y 27 |
+| **Spring Data** | Persistencia y repositorios | Puntos 22, 23 y 24 |
+| **Spring Cloud** | Configuración, descubrimiento y enrutado en la nube | Punto 34 |
+
+### 13.4.3. Qué añade Spring Boot
+
+Spring Boot es el proyecto que se construye sobre Spring Framework y simplifica su configuración y ejecución. Donde antes había que declarar XMLs, montar un servidor aparte y copiar veinte dependencias compatibles entre sí, Boot deduce la configuración a partir de lo que llevas en el proyecto:
+
+- **Autoconfiguración**: si añades el starter web, configura MVC, el convertidor JSON y Tomcat por ti; con `--debug` puedes ver qué se ha autoconfigurado.
+- **Servidor embebido**: Tomcat viaja dentro de tu aplicación; se acabó el WAR desplegado en un servidor externo.
+- **Opinión predefinida**: una configuración razonable por defecto, que siempre puedes cambiar.
+- **Starters**: dependencias con nombre de tarea; `spring-boot-starter-webmvc` trae todo lo necesario para responder HTTP.
+- **Actuator**: funcionalidades de producción listas para usar, como monitorización y salud del servicio.
+- **Testing**: el starter de pruebas monta el contexto completo con una anotación.
+
+```mermaid
+graph LR
+    S[Spring Framework<br/>IoC, AOP, MVC, Data] --> B[Spring Boot<br/>autoconfig, starters, embebido]
+    B --> A[Tu aplicación]
+    style S fill:#607D8B,color:#fff
+    style B fill:#2196F3,color:#fff
+    style A fill:#4CAF50,color:#fff
+```
+
+En resumen: **Spring es el motor y Spring Boot es la forma cómoda de arrancarlo**. Todo lo que hagas en los puntos siguientes usa Spring por debajo, y todo se ejecuta gracias a Boot.
+
+> 📝 **Nota:** el proyecto nace en Spring Initializr, tal como viste en el punto 0: tipo Gradle (Kotlin DSL), Java 25, paquete propio y el starter de web.
 
 ## 13.5. El primer servicio: estructura y punto de entrada
 
@@ -168,7 +225,7 @@ public class ProductosController
             new Producto(3, "Webcam Full HD", "Pantallas", 39.90));
 
     @GetMapping("/productos")
-    public List<Producto> listar()
+    public List<Producto> findAll()
     {
         return CATALOGO;
     }
@@ -181,7 +238,7 @@ public class ProductosController
 }
 ```
 
-La anotación `@GetMapping("/productos")` declara que cualquier `GET` a esa ruta ejecuta `listar()`. El valor devuelto se convierte automáticamente en JSON gracias al convertidor que Spring incluye por defecto.
+La anotación `@GetMapping("/productos")` declara que cualquier `GET` a esa ruta ejecuta `findAll()`. El valor devuelto se convierte automáticamente en JSON gracias al convertidor que Spring incluye por defecto.
 
 La pieza que viaja por la red es el `record` de siempre: el mismo modelo que ya serializabas con Jackson en el punto 4, ahora devuelto por el controlador.
 
@@ -274,7 +331,7 @@ public class FunkosController
             new Funko(3, "Leia", "Star Wars", 15.50, false));
 
     @GetMapping
-    public List<Funko> listar()
+    public List<Funko> findAll()
     {
         return CATALOGO;
     }

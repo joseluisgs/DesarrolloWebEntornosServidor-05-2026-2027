@@ -62,7 +62,7 @@ import org.springframework.web.server.ResponseStatusException;
 @Service
 public class ProductosService
 {
-    public Producto buscarPorId(long id)
+    public Producto findById(long id)
     {
         return repositorio.findById(id)
                 .orElseThrow(() -> new ResponseStatusException(
@@ -114,7 +114,7 @@ public class PrecioInvalidoException extends RuntimeException
 El servicio queda más limpio, porque solo lanza errores con nombre propio:
 
 ```java
-public Producto buscarPorId(long id)
+public Producto findById(long id)
 {
     return repositorio.findById(id)
             .orElseThrow(() -> new ProductoNoEncontradoException(id));

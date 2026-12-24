@@ -40,7 +40,7 @@ Tu comando parece simple:
 curl http://localhost:5165/productos
 ```
 
-Pero antes de que tu método `listar()` se ejecute, la petición ha pasado por una cadena de piezas, cada una con su responsabilidad:
+Pero antes de que tu método `findAll()` se ejecute, la petición ha pasado por una cadena de piezas, cada una con su responsabilidad:
 
 ```mermaid
 graph LR
@@ -48,7 +48,7 @@ graph LR
     T --> F[Cadena de filtros]
     F --> D[DispatcherServlet]
     D --> M[HandlerMapping]
-    M --> K[ProductosController.listar()]
+    M --> K[ProductosController.findAll()]
     K --> J[JSON con Jackson]
     J --> C
     style C fill:#2196F3,color:#fff

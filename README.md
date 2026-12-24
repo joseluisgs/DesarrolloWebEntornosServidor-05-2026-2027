@@ -35,7 +35,7 @@ UD05. Desarrollo de servicios web en JVM. 2DAW. Curso 2026-2027
 20. [Pruebas de servicios: JUnit, Mockito y MockMvc](20-testing.md)
 21. [Arquitectura limpia en JVM](21-arquitectura-limpia.md)
 22. [Spring Data con JPA y SQL](22-spring-data-jpa.md)
-23. [NoSQL con MongoDB](23-nosql-mongodb.md)
+23. [NoSQL: MongoDB y Cassandra](23-nosql-mongodb.md)
 24. [Sistemas de caché con Redis](24-cache-redis.md)
 25. [Transacciones, concurrencia e identificadores](25-transacciones.md)
 26. [Autenticación con JWT y Spring Security](26-autenticacion.md)
@@ -46,7 +46,7 @@ UD05. Desarrollo de servicios web en JVM. 2DAW. Curso 2026-2027
 31. [Optimización de servicios](31-optimizacion.md)
 32. [Documentación de APIs con springdoc](32-documentacion.md)
 33. [Docker y despliegue](33-docker-despliegue.md)
-34. [Eventos, CQRS y API Gateway](34-microservicios.md)
+34. [API Gateway](34-api-gateway.md)
 35. [Resumen](35-resumen.md)
 
 ## Contenido en YouTube

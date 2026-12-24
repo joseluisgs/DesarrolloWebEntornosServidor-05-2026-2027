@@ -68,7 +68,7 @@ public class Producto
         this.stock += cantidad;
     }
 
-    public void aplicarDescuento(double porcentaje)
+    public void applyDiscount(double porcentaje)
     {
         this.precio -= this.precio * porcentaje / 100;
     }
@@ -246,7 +246,7 @@ Permite tratar objetos de distintas clases como si fueran de una superclase com�
 ```java
 public class Notificacion
 {
-    public void enviar(String destino)
+    public void send(String destino)
     {
         System.out.println("Enviando a " + destino);
     }
@@ -255,7 +255,7 @@ public class Notificacion
 public class NotificacionEmail extends Notificacion
 {
     @Override
-    public void enviar(String destino)
+    public void send(String destino)
     {
         System.out.println("Email para " + destino);
     }
@@ -264,7 +264,7 @@ public class NotificacionEmail extends Notificacion
 public class NotificacionSms extends Notificacion
 {
     @Override
-    public void enviar(String destino)
+    public void send(String destino)
     {
         System.out.println("SMS para " + destino);
     }
@@ -272,10 +272,10 @@ public class NotificacionSms extends Notificacion
 
 // Uso polimórfico
 Notificacion aviso = new NotificacionEmail();
-aviso.enviar("ana@correo.es");   // Email para ana@correo.es
+aviso.send("ana@correo.es");   // Email para ana@correo.es
 
 aviso = new NotificacionSms();
-aviso.enviar("600123123");       // SMS para 600123123
+aviso.send("600123123");       // SMS para 600123123
 ```
 
 > 💡 **Consejo:** `@Override` no es decorativo: si te equivocas en el nombre o en los parámetros, el compilador se queja. En C# el `override` hace la misma comprobación; la anotación es la versión Java de ese control.
@@ -493,7 +493,7 @@ public class Carrito
         this.total = 0.0;
     }
 
-    public void anadir(Funko funko)
+    public void add(Funko funko)
     {
         if (funko == null)
         {
@@ -524,7 +524,7 @@ public class RepositorioFunkos
 {
     private final List<Funko> funkos = new ArrayList<>();
 
-    public void anadir(Funko funko)
+    public void add(Funko funko)
     {
         funkos.add(funko);
     }
@@ -542,8 +542,8 @@ public class RepositorioFunkos
 
 1. **En papel primero:** dibuja en una hoja la jerarquía `Forma` con sus dos hijas y la interfaz `Volador`, y anota qué línea de cada clase va en el `permits`
 2. Crea el `record` de `Funko` tal como está en el apartado 2.8.2 y comprila con `.\gradlew.bat build`
-3. Crea la clase `Carrito` con su atributo `total`, su constructor y su método `anadir` con la validación de nulos
-4. Crea una interfaz `Enviable` con un método `enviar(String destino)` y haz que las figuras físicas y las digitales la implementen de forma distinta: una imprime dirección de reparto y la otra imprime correo electrónico
+3. Crea la clase `Carrito` con su atributo `total`, su constructor y su método `add` con la validación de nulos
+4. Crea una interfaz `Enviable` con un método `send(String destino)` y haz que las figuras físicas y las digitales la implementen de forma distinta: una imprime dirección de reparto y la otra imprime correo electrónico
 5. Escribe una clase `Main` que añada tres figuras al carrito, compruebe con `getTotal()` que la suma es correcta e imprima el resultado
 6. Ejecuta con `.\gradlew.bat run` y comprueba en la consola que el total cuadra; después intenta añadir una figura nula y comprueba que salta la excepción con su mensaje
 

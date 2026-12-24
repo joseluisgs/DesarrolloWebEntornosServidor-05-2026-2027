@@ -211,7 +211,7 @@ catch (IOException e)
 | **`Call.execute()`** | La respuesta, bloqueando | Scripts de consola y pruebas puntuales |
 | **`Call.enqueue()`** | Nada; avisa por callback | Código con callbacks a mano, poco habitual hoy |
 
-Para el99% de los casos modernos, `CompletableFuture` es la opción: se encadena con lo que viste en el punto 7 y no bloquea el hilo principal.
+Para el 99% de los casos modernos, `CompletableFuture` es la opción: se encadena con lo que viste en el punto 7 y no bloquea el hilo principal.
 
 ## 11.7. Leer la respuesta
 
@@ -342,7 +342,7 @@ public class RepositorioRemoto
         return api.getAll();
     }
 
-    public CompletableFuture<Producto> porId(int id)
+    public CompletableFuture<Producto> findById(int id)
     {
         return api.getById(id);
     }

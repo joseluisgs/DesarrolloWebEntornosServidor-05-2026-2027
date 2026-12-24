@@ -290,7 +290,7 @@ class ProductosServiceTest
     @Test
     void listarDevuelveElCatalogo()
     {
-        var todos = servicio.listar();
+        var todos = servicio.findAll();
         org.junit.jupiter.api.Assertions.assertFalse(todos.isEmpty());
     }
 }
@@ -311,8 +311,8 @@ class ProductosServiceUnitTest
     @Test
     void listarDevuelveLoQueTraigaElRepositorio()
     {
-        when(repositorio.obtenerTodos()).thenReturn(List.of());
-        org.junit.jupiter.api.Assertions.assertTrue(servicio.listar().isEmpty());
+        when(repositorio.findAll()).thenReturn(List.of());
+        org.junit.jupiter.api.Assertions.assertTrue(servicio.findAll().isEmpty());
     }
 }
 ```
@@ -353,9 +353,9 @@ public class RepositorioFunkos
 {
     private final Map<Long, Funko> almacen = new ConcurrentHashMap<>();
 
-    public List<Funko> obtenerTodos() { return List.copyOf(almacen.values()); }
+    public List<Funko> findAll() { return List.copyOf(almacen.values()); }
 
-    public void guardar(Funko funko) { almacen.put(funko.Id(), funko); }
+    public void save(Funko funko) { almacen.put(funko.Id(), funko); }
 }
 ```
 
@@ -370,14 +370,14 @@ public class FunkosService
         this.repositorio = repositorio;
     }
 
-    public List<Funko> listar()
+    public List<Funko> findAll()
     {
-        return repositorio.obtenerTodos();
+        return repositorio.findAll();
     }
 
     public List<Funko> activos()
     {
-        return repositorio.obtenerTodos().stream()
+        return repositorio.findAll().stream()
                            .filter(Funko::Activo)
                            .toList();
     }

@@ -303,9 +303,9 @@ public class RepositorioFunkos
         });
     }
 
-    public List<Funko> obtenerTodos() { return List.copyOf(funkos); }
+    public List<Funko> findAll() { return List.copyOf(funkos); }
 
-    public void guardar(List<Funko> nuevos) { funkos.clear(); funkos.addAll(nuevos); }
+    public void save(List<Funko> nuevos) { funkos.clear(); funkos.addAll(nuevos); }
 }
 ```
 

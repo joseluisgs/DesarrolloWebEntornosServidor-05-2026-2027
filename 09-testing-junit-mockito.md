@@ -148,7 +148,7 @@ void anadirFiguraAumentaElTotal()
     var funko = new Funko(1, "Spider-Man", "Marvel", 2023, 24.99, true);
 
     // Act: ejecutar la acción que se quiere probar
-    carrito.anadir(funko);
+    carrito.add(funko);
 
     // Assert: comprobar lo que debe haber pasado
     assertEquals(1, carrito.getCantidad(), "El carrito tiene una figura");
@@ -235,7 +235,7 @@ void precioNegativoLanzaExcepcion()
 
     // Act y Assert juntos: se espera el fallo
     var excepcion = assertThrows(IllegalArgumentException.class,
-            () -> carrito.anadir(null),
+            () -> carrito.add(null),
             "Una figura nula no se puede añadir");
 
     assertEquals("La figura no puede ser nula", excepcion.getMessage(),
@@ -249,7 +249,7 @@ Y en Mockito, programar el error de la dependencia sigue el mismo patrón:
 @Test
 void figuraInexistentePropagaElError()
 {
-    when(repositorio.buscarPorId(99))
+    when(repositorio.findById(99))
             .thenThrow(new FiguraNoEncontradaException(99));
 
     assertThrows(FiguraNoEncontradaException.class,

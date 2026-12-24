@@ -5,12 +5,13 @@
   - [18.4. Validación declarada con anotaciones](#184-validación-declarada-con-anotaciones)
   - [18.5. @Valid junto a @RequestBody](#185-valid-junto-a-requestbody)
   - [18.6. Consultas y filtros de los endpoints](#186-consultas-y-filtros-de-los-endpoints)
-  - [18.7. Buenas prácticas](#187-buenas-prácticas)
-  - [18.8. Reto: DTOs y validación del catálogo de FunkoApp](#188-reto-dtos-y-validación-del-catálogo-de-funkoapp)
-    - [18.8.1. Contexto](#1881-contexto)
-    - [18.8.2. Modelo de datos](#1882-modelo-de-datos)
-    - [18.8.3. Almacenamiento](#1883-almacenamiento)
-    - [18.8.4. Retos](#1884-retos)
+  - [18.7. Negociación de contenido: JSON y XML](#187-negociación-de-contenido-json-y-xml)
+  - [18.8. Buenas prácticas](#188-buenas-prácticas)
+  - [18.9. Reto: DTOs y validación del catálogo de FunkoApp](#189-reto-dtos-y-validación-del-catálogo-de-funkoapp)
+    - [18.9.1. Contexto](#1891-contexto)
+    - [18.9.2. Modelo de datos](#1892-modelo-de-datos)
+    - [18.9.3. Almacenamiento](#1893-almacenamiento)
+    - [18.9.4. Retos](#1894-retos)
 
 
 
@@ -104,13 +105,13 @@ public final class ProductoMapper
     private ProductoMapper() { }
 
     // DTO de entrada -> modelo
-    public static Producto aModelo(ProductoCreateDto dto, long id)
+    public static Producto toModel(ProductoCreateDto dto, long id)
     {
         return new Producto(id, dto.nombre(), dto.categoria(), dto.precio());
     }
 
     // Modelo -> DTO de salida
-    public static ProductoResponseDto aResponse(Producto producto)
+    public static ProductoResponseDto toResponse(Producto producto)
     {
         return new ProductoResponseDto(
                 producto.Id(),
@@ -120,16 +121,37 @@ public final class ProductoMapper
     }
 
     // Varias de una vez, con el Stream del punto 5
-    public static List<ProductoResponseDto> aResponse(List<Producto> productos)
+    public static List<ProductoResponseDto> toResponse(List<Producto> productos)
     {
         return productos.stream()
-                        .map(ProductoMapper::aResponse)
+                        .map(ProductoMapper::toResponse)
                         .toList();
     }
 }
 ```
 
-Para proyectos grandes existen MapStruct y ModelMapper, que generan el mapeo en compilación; en un servicio del tamaño del curso, el mapper manual se lee en cinco segundos y no añade dependencias.
+Para proyectos grandes existen MapStruct y ModelMapper, que generan el mapeo en compilación; en un servicio del tamaño del curso, el mapper manual se lee en cinco segundos y no añade dependencias. Si el proyecto crece, MapStruct es la opción habitual: anotas la interfaz y el generador escribe la implementación al compilar.
+
+```kotlin
+dependencies {
+    implementation("org.mapstruct:mapstruct:1.6.3")
+    annotationProcessor("org.mapstruct:mapstruct-processor:1.6.3")
+}
+```
+
+```java
+@Mapper(componentModel = "spring")
+public interface ProductoMapperGenerado
+{
+    Producto toModel(ProductoCreateDto dto);
+
+    ProductoResponseDto toResponse(Producto producto);
+
+    List<ProductoResponseDto> toResponse(List<Producto> productos);
+}
+```
+
+Con `componentModel = "spring"` el mapper es un bean más: se inyecta en el controlador como cualquier servicio, y los tres métodos los escribe el generador a partir de los nombres de los componentes.
 
 📌 **Ejemplo real:** en las APIs bancarias, el objeto que pide una transferencia (origen, destino, importe) y el que muestra el extracto (fecha, concepto, saldo) son DTOs distintos mapeados desde el mismo movimiento interno.
 
@@ -172,6 +194,80 @@ public record UsuarioCreateDto(
 
 > 💡 **Consejo:** `@NotBlank` para cadenas y `@NotEmpty` para colecciones; `@NotBlank` cubre además el caso de una cadena de espacios en blanco, que `@NotEmpty` dejaría pasar.
 
+### La validación propia: tu primera anotación
+
+Cuando ninguna restricción encaja con la regla, se crea la tuya con su validador:
+
+```java
+import jakarta.validation.Constraint;
+import jakarta.validation.Payload;
+import java.lang.annotation.*;
+
+@Target({ElementType.FIELD, ElementType.PARAMETER})
+@Retention(RetentionPolicy.RUNTIME)
+@Constraint(validatedBy = PrecioRangoValidator.class)
+public @interface PrecioValido
+{
+    String message() default "El precio debe estar entre 0 y 999.99";
+
+    Class<?>[] groups() default {};
+
+    Class<? extends Payload>[] payload() default {};
+}
+```
+
+```java
+public class PrecioRangoValidator implements ConstraintValidator<PrecioValido, Double>
+{
+    @Override
+    public boolean isValid(Double precio, ConstraintValidatorContext contexto)
+    {
+        return precio != null && precio >= 0 && precio <= 999.99;
+    }
+}
+```
+
+```java
+public record ProductoCreateDto(
+        @NotBlank(message = "El nombre no puede estar vacío")
+        String nombre,
+
+        @PrecioValido
+        Double precio)
+{
+}
+```
+
+La anotación lleva su mensaje, sus grupos y la clase que comprueba el valor; el validador implementa un solo método, `isValid`, que devuelve `true` si el dato pasa. Y como toda anotación de `jakarta.validation`, se activa con `@Valid` igual que las de la tabla.
+
+### Grupos de validación: la misma anotación, momentos distintos
+
+Los grupos permiten aplicar reglas distintas según la operación: la alta exige todos los campos, la actualización puede permitir que el id venga vacío.
+
+```java
+public interface Alta { }      // grupo de alta
+public interface Edicion { }   // grupo de edición
+
+public record ProductoCreateDto(
+        @NotBlank(groups = Alta.class, message = "El nombre es obligatorio en el alta")
+        String nombre,
+        Double precio)
+{
+}
+```
+
+```java
+// El controlador decide qué grupo aplica
+@PostMapping
+public ResponseEntity<ProductoResponseDto> create(
+        @Validated(Alta.class) @RequestBody ProductoCreateDto dto)
+{
+    // ...
+}
+```
+
+`@Validated` con el grupo sustituye a `@Valid` cuando hay grupos de por medio; sin grupos, los dos funcionan igual.
+
 ## 18.5. @Valid junto a @RequestBody
 
 Las anotaciones no hacen nada solas: Spring solo las ejecuta si se lo pides en el controlador. La línea que activa todo es `@Valid`:
@@ -180,11 +276,11 @@ Las anotaciones no hacen nada solas: Spring solo las ejecuta si se lo pides en e
 import jakarta.validation.Valid;
 
 @PostMapping
-public ResponseEntity<ProductoResponseDto> crear(@Valid @RequestBody ProductoCreateDto dto)
+public ResponseEntity<ProductoResponseDto> create(@Valid @RequestBody ProductoCreateDto dto)
 {
-    Producto modelo = ProductoMapper.aModelo(dto, siguienteId());
-    repositorio.guardar(modelo);
-    return ResponseEntity.status(201).body(ProductoMapper.aResponse(modelo));
+    Producto modelo = ProductoMapper.toModel(dto, siguienteId());
+    repositorio.save(modelo);
+    return ResponseEntity.status(201).body(ProductoMapper.toResponse(modelo));
 }
 ```
 
@@ -208,14 +304,14 @@ Las consultas de un endpoint se resuelven con parámetros de consulta opcionales
 
 ```java
 @GetMapping
-public List<ProductoResponseDto> buscar(
+public List<ProductoResponseDto> find(
         @RequestParam(required = false) String categoria,
         @RequestParam(required = false) Double precioMaximo)
 {
-    return repositorio.obtenerTodos().stream()
+    return repositorio.findAll().stream()
             .filter(p -> categoria == null || p.Categoria().equalsIgnoreCase(categoria))
             .filter(p -> precioMaximo == null || p.Precio() <= precioMaximo)
-            .map(ProductoMapper::aResponse)
+            .map(ProductoMapper::toResponse)
             .toList();
 }
 ```
@@ -226,7 +322,75 @@ La consulta `GET /productos?categoria=Pantallas&precioMaximo=100` aplica los dos
 
 > 📝 **Nota:** con más de tres filtros, el filtrado a mano se vuelve frágil; el punto 22 trae Spring Data, que genera estas consultas a partir de los nombres de los métodos y las pagina con `Pageable`.
 
-## 18.7. Buenas prácticas
+Además del filtrado, los endpoints serios soportan ordenación y patrones de búsqueda:
+
+```java
+@GetMapping
+public List<ProductoResponseDto> find(
+        @RequestParam(required = false) String categoria,
+        @RequestParam(required = false) String orden,
+        @RequestParam(required = false) String texto)
+{
+    var resultado = repositorio.findAll().stream()
+            .filter(p -> categoria == null || p.Categoria().equalsIgnoreCase(categoria))
+            .filter(p -> texto == null || p.Nombre().toLowerCase().contains(texto.toLowerCase()));
+
+    // Ordenación opcional: precio ascendente o descendente
+    if ("precio".equalsIgnoreCase(orden))
+    {
+        resultado = resultado.sorted(Comparator.comparingDouble(Producto::Precio));
+    }
+
+    return resultado.map(ProductoMapper::toResponse).toList();
+}
+```
+
+Y una idea que conviene retener de la UD02: **la proyección**. Un listado casi nunca necesita todos los campos; si la respuesta solo lleva nombre y precio, el DTO de salida solo lleva nombre y precio. Menos bytes por respuesta y ningún dato interno expuesto por accidente.
+
+📌 **Ejemplo real:** el buscador de cualquier comercio acepta texto libre, orden por precio o por nombre y filtros de categoría en la misma ruta; todos son parámetros opcionales, como los de arriba.
+
+## 18.7. Negociación de contenido: JSON y XML
+
+La misma URL puede responder en dos formatos, y quien decide es el cliente con la cabecera `Accept`. Spring Boot lo soporta sin código: si añades el convertidor de XML, basta con pedirlo.
+
+```kotlin
+dependencies {
+    // Convertidor XML para las respuestas
+    implementation("com.fasterxml.jackson.dataformat:jackson-dataformat-xml")
+}
+```
+
+```properties
+# application.properties: el formato se puede elegir también por parámetro
+spring.mvc.contentnegotiation.favor-parameter=true
+```
+
+```bash
+# El cliente pide JSON (lo habitual)
+curl -H "Accept: application/json" http://localhost:5170/productos
+
+# O pide XML: misma ruta, mismo controlador, otro formato
+curl -H "Accept: application/xml" http://localhost:5170/productos
+```
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<list>
+  <producto>
+    <id>1</id>
+    <nombre>Teclado mecanico</nombre>
+    <precio>59.99</precio>
+  </producto>
+</list>
+```
+
+- **`Accept`** es la cabecera con la que el cliente declara qué formatos entiende.
+- **`favor-parameter=true`** permite elegir con `?format=xml`, que es cómodo para probar desde el navegador.
+- **El controlador no cambia**: devuelve el objeto y el convertidor se ocupa de vestirlo.
+
+> 📝 **Nota:** JSON sigue siendo el formato por defecto de las APIs modernas; el XML se mantiene por compatibilidad con clientes antiguos o con requisitos de intercambio de la administración.
+
+## 18.8. Buenas prácticas
 
 - **DTO por dirección**: uno para lo que entra, otro para lo que sale; el modelo no sale a la red.
 - **Reglas en el DTO**: la validación declara las restricciones de la forma de entrada.
@@ -236,13 +400,13 @@ La consulta `GET /productos?categoria=Pantallas&precioMaximo=100` aplica los dos
 - **Filtros opcionales con `required = false`**: una sola ruta para muchas consultas.
 - **Prueba los casos malos**: un alta sin nombre debe responder `400`, no guardar basura.
 
-## 18.8. Reto: DTOs y validación del catálogo de FunkoApp
+## 18.9. Reto: DTOs y validación del catálogo de FunkoApp
 
-### 18.8.1. Contexto
+### 18.9.1. Contexto
 
 El alta de figuras de FunkoApp llega tal cual al repositorio y guarda lo que sea. El equipo pide separar la forma de entrada del modelo, validar cada campo con anotaciones y devolver los errores campo a campo con el manejador del punto 17.
 
-### 18.8.2. Modelo de datos
+### 18.9.2. Modelo de datos
 
 El modelo interno sigue siendo el record de cinco campos; los DTOs son la nueva puerta de entrada.
 
@@ -250,7 +414,7 @@ El modelo interno sigue siendo el record de cinco campos; los DTOs son la nueva 
 public record Funko(long Id, String Nombre, String Categoria, double Precio, boolean Activo) { }
 ```
 
-### 18.8.3. Almacenamiento
+### 18.9.3. Almacenamiento
 
 El repositorio guarda el modelo ya validado y mapeado; el DTO nunca llega hasta él:
 
@@ -275,17 +439,17 @@ public class RepositorioFunkos
 {
     private final Map<Long, Funko> almacen = new ConcurrentHashMap<>();
 
-    public void guardar(Funko funko) { almacen.put(funko.Id(), funko); }
+    public void save(Funko funko) { almacen.put(funko.Id(), funko); }
 
-    public List<Funko> obtenerTodos() { return List.copyOf(almacen.values()); }
+    public List<Funko> findAll() { return List.copyOf(almacen.values()); }
 }
 ```
 
-### 18.8.4. Retos
+### 18.9.4. Retos
 
 1. **En papel primero:** enumera en una hoja qué campos debería llevar el DTO de alta y el de respuesta de FunkoApp, y justifica los que dejas fuera
 2. Añade `spring-boot-starter-validation` al `build.gradle.kts` y comprueba con `.\\gradlew.bat dependencies` que aparece en el grafo
-3. Crea `FunkoCreateDto` y `FunkoResponseDto` con sus anotaciones, y el mapper con `aModelo` y `aResponse`
+3. Crea `FunkoCreateDto` y `FunkoResponseDto` con sus anotaciones, y el mapper con `toModel` y `toResponse`
 4. Modifica el `POST /funkos` para que reciba `@Valid @RequestBody FunkoCreateDto` y devuelva el `201` con el `ResponseDto`
 5. Arranca con `.\\gradlew.bat bootRun` y envía un alta sin nombre: comprueba que la respuesta es `400` con el mensaje del campo
 6. Envía un alta con precio negativo y verifica que el mensaje cambia al de `@Min`

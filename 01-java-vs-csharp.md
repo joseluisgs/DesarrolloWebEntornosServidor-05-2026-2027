@@ -347,9 +347,9 @@ public class RepositorioFunkos
 {
     private final List<Funko> funkos = new ArrayList<>();
 
-    public void anadir(Funko funko) { funkos.add(funko); }
+    public void add(Funko funko) { funkos.add(funko); }
 
-    public List<Funko> obtenerTodos() { return List.copyOf(funkos); }
+    public List<Funko> findAll() { return List.copyOf(funkos); }
 }
 ```
 
@@ -357,7 +357,7 @@ public class RepositorioFunkos
 
 1. **En papel primero:** con la tabla puente del apartado 1.9 delante, escribe en una hoja la traducción de cada línea del record de C# antes de abrir el editor
 2. Crea en el proyecto la clase `Funko` como `record` y comprila con `.\gradlew.bat build` para ver que no hay errores
-3. Crea `RepositorioFunkos` con su lista privada, su método `anadir` y su método `obtenerTodos`, y vuelve a compilar
+3. Crea `RepositorioFunkos` con su lista privada, su método `add` y su método `findAll`, y vuelve a compilar
 4. Escribe una clase `Main` con un `main` que cree tres figuras (una activa y novedad, una activa sin novedad y una dada de baja), las añada al repositorio e imprima el resultado con `System.out.println`
 5. Ejecuta el proyecto con `.\gradlew.bat run` y comprueba en la consola que salen las tres figuras con sus datos
 6. Cambia en `Main` una comparación de cadenas por `==` y observa el resultado; después escríbela con `equals` y comprueba que ahora compara el contenido

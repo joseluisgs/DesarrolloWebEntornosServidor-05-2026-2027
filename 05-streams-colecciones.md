@@ -177,7 +177,7 @@ System.out.println(cola.poll());   // 10
 Un Stream no es una colección: es una vista perezosa sobre los datos. Se abre con `stream()`, se encadenan operaciones intermedias que no se ejecutan todavía, y todo se procesa de golpe cuando llega una operación terminal.
 
 ```java
-List<Funko> funkos = repositorio.obtenerTodos();
+List<Funko> funkos = repositorio.findAll();
 
 long total = funkos.stream()
                    .filter(Funko::Activo)          // intermedia: no se ejecuta aún
@@ -373,9 +373,9 @@ public class RepositorioFunkos
 {
     private final List<Funko> funkos = new ArrayList<>();
 
-    public void anadir(Funko funko) { funkos.add(funko); }
+    public void add(Funko funko) { funkos.add(funko); }
 
-    public List<Funko> obtenerTodos() { return List.copyOf(funkos); }
+    public List<Funko> findAll() { return List.copyOf(funkos); }
 }
 ```
 

@@ -103,7 +103,7 @@ class ProductosControllerTest
     @Test
     void listarDevuelveElCatalogo()
     {
-        var todos = controller.listar();
+        var todos = controller.findAll();
 
         assertNotNull(todos);
         assertFalse(todos.isEmpty());
@@ -233,7 +233,7 @@ class ProductosControllerMockTest
     void porIdInexistenteResponde404() throws Exception
     {
         // Programamos lo que responde el doble
-        given(servicio.porId(404L)).willReturn(null);
+        given(servicio.findById(404L)).willReturn(null);
 
         mockMvc.perform(get("/productos/404"))
                 .andExpect(status().isNotFound());
@@ -319,7 +319,7 @@ class FunkosControllerTest
 1. **En papel primero:** escribe en una hoja las cuatro comprobaciones del apartado 20.9.1 con su método de test, su petición y su aserción de estado
 2. Comprueba con `.\\gradlew.bat dependencies --configuration testRuntimeClasspath` que el starter de test está en el grafo
 3. Escribe el test de listado con `@WebMvcTest` y `@MockitoBean`, tal como en el apartado 20.9.3, y ejecútalo con `.\\gradlew.bat test`
-4. Programa el doble con `given(servicio.listar()).willReturn(List.of(...))` y comprueba con `jsonPath("$[0].Nombre")` que el primer elemento es el esperado
+4. Programa el doble con `given(servicio.findAll()).willReturn(List.of(...))` y comprueba con `jsonPath("$[0].Nombre")` que el primer elemento es el esperado
 5. Añade el test de `404` para un id inexistente y el de `201` para un alta con `post` y su cuerpo JSON
 6. Añade un test que envíe un alta sin nombre y compruebe el `400` con el mensaje de validación
 7. Ejecuta la batería completa, abre `build/reports/tests/test/index.html` y verifica que todos pasan; rompe un código de estado a propósito y lee el fallo

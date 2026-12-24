@@ -183,7 +183,7 @@ public void alta(Funko funko)
     {
         throw new PrecioInvalidoException("El precio no puede ser negativo: " + funko.Precio());
     }
-    repositorio.anadir(funko);
+    repositorio.add(funko);
 }
 ```
 
@@ -217,7 +217,7 @@ public Resultado<Funko> alta(Funko funko)
     {
         return new Resultado.Fallo<>("PRECIO", "El precio no puede ser negativo");
     }
-    repositorio.anadir(funko);
+    repositorio.add(funko);
     return new Resultado.Ok<>(funko);
 }
 
@@ -298,7 +298,7 @@ public class RepositorioFunkos
         return new Resultado.Ok<>(funko);
     }
 
-    public List<Funko> obtenerTodos() { return List.copyOf(funkos); }
+    public List<Funko> findAll() { return List.copyOf(funkos); }
 }
 ```
 
@@ -308,7 +308,7 @@ public class RepositorioFunkos
 2. Crea las interfaces `Resultado` con sus `Ok` y `Fallo`, y las excepciones `PrecioInvalidoException` y `FiguraNoEncontradaException`
 3. Implementa el repositorio del apartado 8.9.3 con sus tres comprobaciones de validación
 4. Escribe un `Main` que dé de alta tres figuras válidas y dos inválidas (precio negativo e id repetido) y pinte cada resultado con un `switch`
-5. Añade un método `buscarPorId` que lance `FiguraNoEncontradaException` cuando no exista, y captúralo en el `Main` con su mensaje
+5. Añade un método `findById` que lance `FiguraNoEncontradaException` cuando no exista, y captúralo en el `Main` con su mensaje
 6. Guarda el catálogo en `data/funkos.json` con un `try-with-resources` de escritura y comprueba que el error de fichero inexistente se captura como `IOException`
 7. Ejecuta con `.\\gradlew.bat run` y verifica que los fallos de negocio salen como mensajes y que los fallos técnicos salen como excepción capturada
 

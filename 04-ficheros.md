@@ -292,7 +292,7 @@ public class RepositorioFunkos
     private final List<Funko> funkos = new ArrayList<>();
     private final ObjectMapper mapper = new ObjectMapper();
 
-    public void cargarDesdeCsv(Path ruta) throws IOException
+    public void loadFromCsv(Path ruta) throws IOException
     {
         try (Stream<String> lineas = Files.lines(ruta))
         {
@@ -310,7 +310,7 @@ public class RepositorioFunkos
         }
     }
 
-    public void guardarComoJson(Path ruta) throws IOException
+    public void writeAsJson(Path ruta) throws IOException
     {
         mapper.writerWithDefaultPrettyPrinter().writeValue(ruta.toFile(), funkos);
     }
@@ -328,7 +328,7 @@ public class RepositorioFunkos
 
 1. **En papel primero:** dibuja en una hoja el recorrido de un dato desde el CSV del proveedor hasta el JSON de salida, y anota en qué punto se convierte de cadena a objeto y de objeto a cadena
 2. Crea el fichero `data/funkos.csv` con la cabecera y cinco filas de datos de ejemplo
-3. Implementa el repositorio del apartado 4.7.3 con su `cargarDesdeCsv` y su `guardarComoJson`
+3. Implementa el repositorio del apartado 4.7.3 con su `loadFromCsv` y su `writeAsJson`
 4. Escribe un `Main` que cargue el CSV, imprima el total de figuras y las agrupe por categoría con un `Collectors.groupingBy`
 5. Añade al `Main` el volcado a `data/funkos-copia.json` y comprueba en el explorador que el fichero tiene sangría y los cinco registros
 6. Ejecuta con `.\\gradlew.bat run` y verifica que no sale ninguna excepción de fichero en la consola
