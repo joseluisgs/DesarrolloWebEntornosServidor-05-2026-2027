@@ -132,7 +132,7 @@ Optional<String> nombre = Optional.ofNullable(nullableString);
 int largo = nombre.map(String::length).orElse(0);
 ```
 
-> 📝 **Nota:** `Optional` no es un sustituto del `null`, sino la forma de decir en la firma del método que el resultado puede no estar ahí. Lo verás en detalle en el punto 4, junto a los Streams.
+> 📝 **Nota:** `Optional` no es un sustituto del `null`, sino la forma de decir en la firma del método que el resultado puede no estar ahí. Lo verás en detalle en el punto 5, junto a los Streams.
 
 ## 1.4. Clases, herencia e interfaces
 
@@ -230,7 +230,7 @@ List<Integer> pares = numeros.stream()
                              .collect(Collectors.toList());
 ```
 
-El patrón es siempre el mismo: abres el flujo con `stream()`, encadenas operaciones intermedias como `filter` o `map`, y lo cierras con una operación terminal como `collect` o `forEach`. El punto 4 está dedicado entero a este recorrido, con todas sus operaciones y sus comparativas con SQL.
+El patrón es siempre el mismo: abres el flujo con `stream()`, encadenas operaciones intermedias como `filter` o `map`, y lo cierras con una operación terminal como `collect` o `forEach`. El punto 5 está dedicado entero a este recorrido, con todas sus operaciones y sus comparativas con SQL.
 
 ## 1.7. Ficheros y excepciones de un vistazo
 
@@ -248,7 +248,7 @@ String text = Files.readString(Path.of("input.txt"));
 Files.writeString(Path.of("output.txt"), "Hello, World");
 ```
 
-En cuanto a las excepciones, Java añade una regla que C# no tiene: las excepciones comprobadas, que el compilador te obliga a capturar o a declarar con `throws` en la firma del método. Ese matiz, y el árbol completo de excepciones, son el asunto del punto 6.
+En cuanto a las excepciones, Java añade una regla que C# no tiene: las excepciones comprobadas, que el compilador te obliga a capturar o a declarar con `throws` en la firma del método. Ese matiz, y el árbol completo de excepciones, son el asunto del punto 8.
 
 ## 1.8. Concurrencia: Task frente a hilos
 
@@ -268,7 +268,7 @@ CompletableFuture.runAsync(() -> {
 });
 ```
 
-No hay `await` en Java: la espera se resuelve encadenando métodos como `thenApply` y `thenAccept`, o bloqueando con `get()` cuando de verdad hace falta. El punto 5 recorre hilos, pools, futuros y sincronización con calma.
+No hay `await` en Java: la espera se resuelve encadenando métodos como `thenApply` y `thenAccept`, o bloqueando con `get()` cuando de verdad hace falta. El punto 7 recorre hilos, pools, futuros y sincronización con calma.
 
 ## 1.9. Tabla puente: de C# a Java
 

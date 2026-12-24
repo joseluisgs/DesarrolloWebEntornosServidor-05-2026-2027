@@ -1,23 +1,23 @@
-- [5. Concurrencia y asíncrono](#5-concurrencia-y-asíncrono)
-  - [5.1. Sincronía y asincronía](#51-sincronía-y-asincronía)
-  - [5.2. Hilos](#52-hilos)
-  - [5.3. Pools de hilos](#53-pools-de-hilos)
-  - [5.4. Condiciones de carrera y bloqueos](#54-condiciones-de-carrera-y-bloqueos)
-  - [5.5. Futuros encadenables con CompletableFuture](#55-futuros-encadenables-con-completablefuture)
-    - [5.5.1. Encadenar operaciones](#551-encadenar-operaciones)
-    - [5.5.2. Manejar los errores](#552-manear-los-errores)
-    - [5.5.3. Combinar varios futuros](#553-combinar-varios-futuros)
-  - [5.6. Task y async-await frente a CompletableFuture](#56-task-y-async-await-frente-a-completablefuture)
-  - [5.7. Buenas prácticas](#57-buenas-prácticas)
-  - [5.8. Reto: informe asíncrono de FunkoApp con futuros](#58-reto-informe-asíncrono-de-funkoapp-con-futuros)
-    - [5.8.1. Contexto](#581-contexto)
-    - [5.8.2. Modelo de datos](#582-modelo-de-datos)
-    - [5.8.3. Almacenamiento](#583-almacenamiento)
-    - [5.8.4. Retos](#584-retos)
+- [7. Concurrencia y asíncrono](#7-concurrencia-y-asíncrono)
+  - [7.1. Sincronía y asincronía](#71-sincronía-y-asincronía)
+  - [7.2. Hilos](#72-hilos)
+  - [7.3. Pools de hilos](#73-pools-de-hilos)
+  - [7.4. Condiciones de carrera y bloqueos](#74-condiciones-de-carrera-y-bloqueos)
+  - [7.5. Futuros encadenables con CompletableFuture](#75-futuros-encadenables-con-completablefuture)
+    - [7.5.1. Encadenar operaciones](#751-encadenar-operaciones)
+    - [7.5.2. Manejar los errores](#752-manear-los-errores)
+    - [7.5.3. Combinar varios futuros](#753-combinar-varios-futuros)
+  - [7.6. Task y async-await frente a CompletableFuture](#76-task-y-async-await-frente-a-completablefuture)
+  - [7.7. Buenas prácticas](#77-buenas-prácticas)
+  - [7.8. Reto: informe asíncrono de FunkoApp con futuros](#78-reto-informe-asíncrono-de-funkoapp-con-futuros)
+    - [7.8.1. Contexto](#781-contexto)
+    - [7.8.2. Modelo de datos](#782-modelo-de-datos)
+    - [7.8.3. Almacenamiento](#783-almacenamiento)
+    - [7.8.4. Retos](#784-retos)
 
 
 
-# 5. Concurrencia y asíncrono
+# 7. Concurrencia y asíncrono
 
 > 💡 **Punto de partida:** Pides tres cosas en Glovo a la vez: la pizza, las bebidas y el postre. La aplicación no espera a que el repartidor entregue la pizza para empezar a buscar al siguiente: lanza las tres gestiones y va recibiendo respuestas cuando llegan. En Java eso se hace con hilos y con futuros, y en este punto aprendes a montar el reparto de trabajo de tu programa.
 
@@ -35,7 +35,7 @@ En este punto aprenderás a diferenciar la sincronía de la asincronía, a crear
 
 📌 **Ejemplo real:** Netflix descarga a la vez las miniaturas de la primera fila, la ficha de la serie y los subtítulos. Si esperara en orden, tardaríamos el triple en ver la portada; en Java, cada descarga es un futuro que se resuelve cuando le toca.
 
-## 5.1. Sincronía y asincronía
+## 7.1. Sincronía y asincronía
 
 La ejecución síncrona hace las cosas en orden: una instrucción tras otra, esperando a que cada una termine. La asíncrona lanza una tarea y sigue, avisando cuando la tarea termina.
 
@@ -56,7 +56,7 @@ La pregunta que decide un estilo u otro es sencilla: si mientras esperas puedes 
 
 > 📝 **Nota:** la asincronía no hace que el trabajo sea más rápido, reparte mejor el tiempo de espera. Si las tres descargas tardan un segundo cada una, en paralelo tardan como máximo un segundo en total.
 
-## 5.2. Hilos
+## 7.2. Hilos
 
 Un hilo es el hilo de ejecución más fino: cada hilo corre su código por separado dentro del mismo programa. La clase `Thread` y la interfaz `Runnable` son las dos formas de arrancarlo.
 
@@ -83,7 +83,7 @@ Los estados de un hilo son los de siempre: nuevo, en ejecución, bloqueado, espe
 
 📌 **Ejemplo real:** cuando abres el gestor de descargas del navegador, cada archivo avanza por su lado: son hilos independientes que se quedan en cola si hay muchos.
 
-## 5.3. Pools de hilos
+## 7.3. Pools de hilos
 
 Crear un hilo por tarea cuesta memoria y tiempo. En su lugar se usa un pool: un grupo fijo de hilos que se reutilizan para las tareas que van llegando.
 
@@ -114,7 +114,7 @@ La elección del pool depende del trabajo:
 
 > ⚠️ **Advertencia:** `newCachedThreadPool` crea hilos sin límite si el ritmo de tareas lo pide. En un servidor puede acabar con cientos de hilos y tumbar la máquina; para servicios web, mejor un pool de tamaño fijo.
 
-## 5.4. Condiciones de carrera y bloqueos
+## 7.4. Condiciones de carrera y bloqueos
 
 Cuando dos hilos tocan el mismo dato a la vez, el resultado depende del azar: eso es una condición de carrera. El contador clásico se pierde actualizaciones porque ambos hilos leen, suman y escriben sin enterarse el uno del otro.
 
@@ -159,11 +159,11 @@ public void bucle()
 
 > 💡 **Consejo:** si la operación es "leer, calcular y escribir", hace falta `synchronized`; si solo es "cambiar una bandera de verdad o falso", basta `volatile`.
 
-## 5.5. Futuros encadenables con CompletableFuture
+## 7.5. Futuros encadenables con CompletableFuture
 
 `CompletableFuture` es un valor que llegará más tarde. En lugar de esperar, se le encadenan acciones que se ejecutan solas cuando el resultado esté listo.
 
-### 5.5.1. Encadenar operaciones
+### 7.5.1. Encadenar operaciones
 
 El futuro se crea con un trabajo dentro y encadena acciones con métodos que devuelven otro futuro. Cada pieza tiene un papel fijo: transformar, consumir o disparar algo más.
 
@@ -194,7 +194,7 @@ pool.shutdown();
 
 El encadenado tiene tres piezas con un significado fijo: `thenApply` transforma, `thenAccept` consume y `thenCompose` encadena otro futuro que depende del primero, evitando el anidamiento.
 
-### 5.5.2. Manejar los errores
+### 7.5.2. Manejar los errores
 
 Cuando el trabajo falla, el futuro queda en estado de excepción. `exceptionally` ofrece una alternativa por defecto y `handle` recoge el resultado y la excepción en el mismo paso.
 
@@ -220,7 +220,7 @@ usuario.handle((valor, error) -> {
 System.out.println(rescatado.join());
 ```
 
-### 5.5.3. Combinar varios futuros
+### 7.5.3. Combinar varios futuros
 
 Para esperar a varios a la vez hay dos opciones: combinar dos resultados con `thenCombine` o esperar a todos con `allOf`.
 
@@ -239,7 +239,7 @@ todos.thenRun(() -> System.out.println("Todo terminado"));
 
 > 📝 **Nota:** `join()` es la espera del futuro: bloquea el hilo actual hasta tener el resultado y lanza una excepción si el futuro falló. Es el equivalente a `await` de C#, pero escrito al final de la cadena.
 
-## 5.6. Task y async-await frente a CompletableFuture
+## 7.6. Task y async-await frente a CompletableFuture
 
 La tabla que te acompaña mientras traduzcas código de C# a Java:
 
@@ -256,7 +256,7 @@ La tabla que te acompaña mientras traduzcas código de C# a Java:
 
 📌 **Ejemplo real:** Uber calcula en paralelo el tiempo de llegada del conductor, el precio estimado y la ruta; cuando los tres están, pinta la pantalla. Eso es `allOf` sobre tres futuros.
 
-## 5.7. Buenas prácticas
+## 7.7. Buenas prácticas
 
 - **Un pool, no hilos sueltos**: en servicios, los hilos se sacan siempre de un `ExecutorService` dimensionado.
 - **Nada de `Thread.sleep` en el hilo principal**: los tiempos de espera van dentro de los futuros.
@@ -265,13 +265,13 @@ La tabla que te acompaña mientras traduzcas código de C# a Java:
 - **`volatile` para banderas, `synchronized` para datos**: cada herramienta para su caso.
 - **Mide antes de paralelizar**: con listas cortas, el asíncrono suele ser más lento por el propio reparto.
 
-## 5.8. Reto: informe asíncrono de FunkoApp con futuros
+## 7.8. Reto: informe asíncrono de FunkoApp con futuros
 
-### 5.8.1. Contexto
+### 7.8.1. Contexto
 
 FunkoApp necesita cargar el catálogo y las categorías desde dos ficheros distintos, calcular el informe y publicarlo, todo sin bloquear la consola. El equipo pide que las dos cargas corran en paralelo, que se combinen al final y que un fichero corrupto no tumbe el proceso entero.
 
-### 5.8.2. Modelo de datos
+### 7.8.2. Modelo de datos
 
 El modelo es el record de seis campos del punto anterior, con su `Activo` para filtrar.
 
@@ -279,7 +279,7 @@ El modelo es el record de seis campos del punto anterior, con su `Activo` para f
 public record Funko(int Id, String Nombre, String Categoria, int Anio, double Precio, boolean Activo) { }
 ```
 
-### 5.8.3. Almacenamiento
+### 7.8.3. Almacenamiento
 
 El repositorio sigue en memoria, pero sus métodos de carga devuelven futuros para que el informe pueda esperar a los dos a la vez.
 
@@ -309,11 +309,11 @@ public class RepositorioFunkos
 }
 ```
 
-### 5.8.4. Retos
+### 7.8.4. Retos
 
 1. **En papel primero:** dibuja en una hoja el grafo de futuros: dos cargas en paralelo, la combinación en un `thenCombine` y el informe final; anota en qué hilo se ejecuta cada recuadro
 2. Crea dos ficheros JSON de ejemplo, `data/funkos.json` y `data/categorias.json`, con datos de prueba
-3. Implementa el repositorio del apartado 5.8.3 con su `cargarAsync` basado en `supplyAsync`
+3. Implementa el repositorio del apartado 7.8.3 con su `cargarAsync` basado en `supplyAsync`
 4. En el `Main`, lanza las dos cargas con `supplyAsync`, combínalas con `thenCombine` e imprime el resultado con `join()`
 5. Añade un `exceptionally` que, si el fichero no existe, devuelva una lista vacía y muestre un aviso por consola sin cortar el programa
 6. Usa un pool de cuatro hilos con `Executors.newFixedThreadPool(4)` y observa en los nombres de hilo que las cargas corren separadas

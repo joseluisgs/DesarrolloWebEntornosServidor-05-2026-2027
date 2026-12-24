@@ -1,21 +1,21 @@
-- [6. Excepciones y patrón result](#6-excepciones-y-patrón-result)
-  - [6.1. Modelar también los casos incorrectos](#61-modelar-también-los-casos-incorrectos)
-  - [6.2. El árbol de excepciones de Java](#62-el-árbol-de-excepciones-de-java)
-  - [6.3. Excepciones comprobadas: la particularidad de Java](#63-excepciones-comprobadas-la-particularidad-de-java)
-  - [6.4. try, catch y finally](#64-try-catch-y-finally)
-  - [6.5. Excepciones personalizadas](#65-excepciones-personalizadas)
-  - [6.6. El patrón result en Java](#66-el-patrón-result-en-java)
-  - [6.7. Excepciones o result: cuándo usar cada uno](#67-excepciones-o-result-cuándo-usar-cada-uno)
-  - [6.8. Buenas prácticas](#68-buenas-prácticas)
-  - [6.9. Reto: alta de Funkos con manejo de errores](#69-reto-alta-de-funkos-con-manejo-de-errores)
-    - [6.9.1. Contexto](#691-contexto)
-    - [6.9.2. Modelo de datos](#692-modelo-de-datos)
-    - [6.9.3. Almacenamiento](#693-almacenamiento)
-    - [6.9.4. Retos](#694-retos)
+- [8. Excepciones y patrón result](#8-excepciones-y-patrón-result)
+  - [8.1. Modelar también los casos incorrectos](#81-modelar-también-los-casos-incorrectos)
+  - [8.2. El árbol de excepciones de Java](#82-el-árbol-de-excepciones-de-java)
+  - [8.3. Excepciones comprobadas: la particularidad de Java](#83-excepciones-comprobadas-la-particularidad-de-java)
+  - [8.4. try, catch y finally](#84-try-catch-y-finally)
+  - [8.5. Excepciones personalizadas](#85-excepciones-personalizadas)
+  - [8.6. El patrón result en Java](#86-el-patrón-result-en-java)
+  - [8.7. Excepciones o result: cuándo usar cada uno](#87-excepciones-o-result-cuándo-usar-cada-uno)
+  - [8.8. Buenas prácticas](#88-buenas-prácticas)
+  - [8.9. Reto: alta de Funkos con manejo de errores](#89-reto-alta-de-funkos-con-manejo-de-errores)
+    - [8.9.1. Contexto](#891-contexto)
+    - [8.9.2. Modelo de datos](#892-modelo-de-datos)
+    - [8.9.3. Almacenamiento](#893-almacenamiento)
+    - [8.9.4. Retos](#894-retos)
 
 
 
-# 6. Excepciones y patrón result
+# 8. Excepciones y patrón result
 
 > 💡 **Punto de partida:** Intentas iniciar sesión en Netflix con una contraseña que no es: la aplicación no se rompe ni muestra una traza roja, te devuelve un mensaje claro: "La contraseña no es correcta". Un error de negocio no es un fallo del programa: es una respuesta. En este punto aprendes a distinguir los errores que deben tumbar el proceso de los que deben devolverse como resultado.
 
@@ -32,7 +32,7 @@ En este punto aprenderás a leer el árbol de excepciones de Java, a diferenciar
 
 📌 **Ejemplo real:** las APIs de Stripe devuelven en el cuerpo de la respuesta un objeto con `error` y `mensaje`. Nunca lanzan una excepción al cliente: cada error posible está modelado como un resultado, que es exactamente el patrón que vas a montar.
 
-## 6.1. Modelar también los casos incorrectos
+## 8.1. Modelar también los casos incorrectos
 
 Un dominio tiene dos mitades: lo que sale bien y lo que sale mal. Si solo programaste lo correcto, tu código miente sobre lo que puede pasar.
 
@@ -42,7 +42,7 @@ Un dominio tiene dos mitades: lo que sale bien y lo que sale mal. Si solo progra
 
 📌 **Ejemplo real:** Amazon rechaza un pedido con tarjeta caducada sin gritar: recibe el rechazo del banco, lo convierte en un mensaje y te pide otra tarjeta. El error ya estaba previsto en su modelo.
 
-## 6.2. El árbol de excepciones de Java
+## 8.2. El árbol de excepciones de Java
 
 Todo lo lanzable en Java desciende de `Throwable`. De ahí salen dos ramas grandes: `Error`, que no se recupera, y `Exception`, que sí se puede tratar.
 
@@ -82,7 +82,7 @@ La clasificación que de verdad se usa a diario separa las comprobadas de las no
 | **Uso típico** | Fallos externos previsibles: ficheros, red, base de datos | Errores de programación y de negocio |
 | **Ejemplos** | `IOException`, `SQLException` | `NullPointerException`, `IllegalArgumentException` |
 
-## 6.3. Excepciones comprobadas: la particularidad de Java
+## 8.3. Excepciones comprobadas: la particularidad de Java
 
 Esta es la gran diferencia con C#: Java obliga a tratar ciertas excepciones en tiempo de compilación. Si llamas a un método que declara `throws IOException`, o lo capturas o lo propagas; el compilador no te deja pasar.
 
@@ -109,7 +109,7 @@ public String leerTituloConRescate(Path ruta)
 
 > 💡 **Consejo:** `throws` en la firma no es un error escondido: es información para quien llama. Si quien llama tampoco sabe resolverlo, propaga; si tiene un valor alternativo, captura ahí.
 
-## 6.4. try, catch y finally
+## 8.4. try, catch y finally
 
 La estructura de manejo tiene tres bloques: `try` para el código arriesgado, `catch` para la respuesta a cada tipo de error y `finally` para lo que debe ejecutarse siempre.
 
@@ -153,7 +153,7 @@ catch (IOException e)
 
 > ⚠️ **Advertencia:** un `catch (Exception e)` vacío, o con solo un comentario, es la peor práctica posible: el error desaparece y el problema aparece mucho más lejos, donde ya nadie lo relaciona con su causa.
 
-## 6.5. Excepciones personalizadas
+## 8.5. Excepciones personalizadas
 
 Las excepciones de la librería estándar son genéricas; tu dominio necesita nombres que se entiendan solos. Crear una es crear una clase, con la única regla de heredar de `Exception` o de `RuntimeException`.
 
@@ -189,7 +189,7 @@ public void alta(Funko funko)
 
 📌 **Ejemplo real:** en los cajeros automáticos, el error "Saldo insuficiente" es una excepción de negocio con su propio nombre: el cajero la captura y muestra un mensaje, mientras que un fallo de red sí escala a la central del banco.
 
-## 6.6. El patrón result en Java
+## 8.6. El patrón result en Java
 
 El patrón `Result` consiste en devolver un valor que o bien es el resultado correcto o bien es el error, sin lanzar nada. En Java moderno se modela con una interfaz sellada y dos variantes, de modo que el compilador obliga a tratar las dos ramas.
 
@@ -233,7 +233,7 @@ System.out.println(mensaje);
 
 > 📝 **Nota:** en Java existen bibliotecas como Vavr que traen un `Result` y un `Either` ya hechos. En ejemplos de clase se monta el propio, porque son quince líneas y enseña exactamente qué ocurre por dentro.
 
-## 6.7. Excepciones o result: cuándo usar cada uno
+## 8.7. Excepciones o result: cuándo usar cada uno
 
 Las dos herramientas no compiten: cada una tiene su terreno.
 
@@ -248,7 +248,7 @@ Las dos herramientas no compiten: cada una tiene su terreno.
 
 📌 **Ejemplo real:** el formulario de Booking te devuelve todos los campos con error a la vez, con sus mensajes. Eso es un `Result` con una lista de fallos; si el servidor se cayera, en cambio, recibirías una excepción 500 y un mensaje genérico.
 
-## 6.8. Buenas prácticas
+## 8.8. Buenas prácticas
 
 - **Captura lo que sabes resolver**: si no puedes hacer nada con el error, propágalo o regístralo con contexto.
 - **Nunca un `catch` vacío**: al menos escribe un registro con `System.err.println` o con el logger del proyecto.
@@ -257,13 +257,13 @@ Las dos herramientas no compiten: cada una tiene su terreno.
 - **`Result` para lo esperado, excepción para lo raro**: si el caso está previsto en el diseño, devuélvelo; si no, lánzalo.
 - **Un solo `finally` para limpieza**: para cerrar recursos, `try-with-resources` es mejor que `finally` a mano.
 
-## 6.9. Reto: alta de Funkos con manejo de errores
+## 8.9. Reto: alta de Funkos con manejo de errores
 
-### 6.9.1. Contexto
+### 8.9.1. Contexto
 
 FunkoApp recibe las altas de figuras desde un formulario que ya no puede fallar en silencio: el precio negativo, el año fuera de rango y la figura duplicada deben responderse con un mensaje claro. El equipo pide que los errores de validación salgan como `Result` y que los fallos de fichero sigan siendo excepciones comprobadas.
 
-### 6.9.2. Modelo de datos
+### 8.9.2. Modelo de datos
 
 El modelo es el record de seis campos de siempre, con su `Activo` para las altas.
 
@@ -271,7 +271,7 @@ El modelo es el record de seis campos de siempre, con su `Activo` para las altas
 public record Funko(int Id, String Nombre, String Categoria, int Anio, double Precio, boolean Activo) { }
 ```
 
-### 6.9.3. Almacenamiento
+### 8.9.3. Almacenamiento
 
 El repositorio valida antes de guardar y devuelve un `Resultado` con la figura dada de alta o con el código del problema.
 
@@ -302,11 +302,11 @@ public class RepositorioFunkos
 }
 ```
 
-### 6.9.4. Retos
+### 8.9.4. Retos
 
-1. **En papel primero:** escribe en una hoja las tres ramas del `switch` del apartado 6.6 y anota qué mensaje ve el usuario en cada una
+1. **En papel primero:** escribe en una hoja las tres ramas del `switch` del apartado 8.6 y anota qué mensaje ve el usuario en cada una
 2. Crea las interfaces `Resultado` con sus `Ok` y `Fallo`, y las excepciones `PrecioInvalidoException` y `FiguraNoEncontradaException`
-3. Implementa el repositorio del apartado 6.9.3 con sus tres comprobaciones de validación
+3. Implementa el repositorio del apartado 8.9.3 con sus tres comprobaciones de validación
 4. Escribe un `Main` que dé de alta tres figuras válidas y dos inválidas (precio negativo e id repetido) y pinte cada resultado con un `switch`
 5. Añade un método `buscarPorId` que lance `FiguraNoEncontradaException` cuando no exista, y captúralo en el `Main` con su mensaje
 6. Guarda el catálogo en `data/funkos.json` con un `try-with-resources` de escritura y comprueba que el error de fichero inexistente se captura como `IOException`

@@ -1,29 +1,34 @@
-- [7. Resumen del apartado de bases de Java](#7-resumen-del-apartado-de-bases-de-java)
-  - [7.1. Mapa conceptual del apartado](#71-mapa-conceptual-del-apartado)
-  - [7.2. Conceptos clave](#72-conceptos-clave)
+- [12. Resumen del apartado de bases de Java](#12-resumen-del-apartado-de-bases-de-java)
+  - [12.1. Mapa conceptual del apartado](#121-mapa-conceptual-del-apartado)
+  - [12.2. Conceptos clave](#122-conceptos-clave)
     - [Guía de supervivencia](#guía-de-supervivencia)
     - [Java frente a C#](#java-frente-a-c)
     - [POO y records](#poo-y-records)
+    - [Lombok y Javadoc](#lombok-y-javadoc)
     - [Ficheros y formatos](#ficheros-y-formatos)
     - [Streams y colecciones](#streams-y-colecciones)
+    - [Logging](#logging)
     - [Concurrencia y asíncrono](#concurrencia-y-asíncrono)
     - [Excepciones y patrón result](#excepciones-y-patrón-result)
-  - [7.3. Herramientas y perfiles](#73-herramientas-y-perfiles)
-  - [7.4. Errores comunes a evitar](#74-errores-comunes-a-evitar)
-  - [7.5. Checklist de supervivencia](#75-checklist-de-supervivencia)
-  - [7.6. Glosario de términos](#76-glosario-de-términos)
-  - [7.7. Ejercicios de repaso](#77-ejercicios-de-repaso)
-  - [7.8. ¿Qué viene después?](#78-qué-viene-después)
+    - [Pruebas con JUnit y Mockito](#pruebas-con-junit-y-mockito)
+    - [SQLite con JDBI](#sqlite-con-jdbi)
+    - [APIs con Retrofit](#apis-con-retrofit)
+  - [12.3. Herramientas y perfiles](#123-herramientas-y-perfiles)
+  - [12.4. Errores comunes a evitar](#124-errores-comunes-a-evitar)
+  - [12.5. Checklist de supervivencia](#125-checklist-de-supervivencia)
+  - [12.6. Glosario de términos](#126-glosario-de-términos)
+  - [12.7. Ejercicios de repaso](#127-ejercicios-de-repaso)
+  - [12.8. ¿Qué viene después?](#128-qué-viene-después)
     - [Buenas prácticas](#buenas-prácticas)
-  - [7.9. Mapa de conexiones entre temas](#79-mapa-de-conexiones-entre-temas)
+  - [12.9. Mapa de conexiones entre temas](#129-mapa-de-conexiones-entre-temas)
 
 
 
-# 7. Resumen del apartado de bases de Java
+# 12. Resumen del apartado de bases de Java
 
 > 💡 **Punto de partida:** Has llegado al final del puente entre los dos lenguajes. Si ayer leías C# y no distinguías un `import` de un `using`, hoy ya sabes dónde vive LINQ en Java, cómo se cierra un fichero y qué hacer cuando un hilo toca un dato compartido. Repasa el mapa, comprueba lo que sabes y cierra el apartado antes de dar el salto a Spring Boot.
 
-En este punto repasas los siete primeros puntos de la unidad, consolidas el vocabulario técnico y te preparas con las preguntas y comprobaciones del apartado.
+En este punto repasas los doce primeros puntos de la unidad, consolidas el vocabulario técnico y te preparas con las preguntas y comprobaciones del apartado.
 
 **Objetivos de aprendizaje:**
 
@@ -31,42 +36,62 @@ En este punto repasas los siete primeros puntos de la unidad, consolidas el voca
 - Consolidar el vocabulario técnico de la JVM
 - Tener una referencia rápida para el examen
 
-## 7.1. Mapa conceptual del apartado
+## 12.1. Mapa conceptual del apartado
 
 ```mermaid
 graph TD
     A[Apdo. Bases de Java frente a C#] --> B[Guía de supervivencia]
     A --> C[Java frente a C#]
     A --> D[POO y records]
+    A --> I[Lombok y Javadoc]
     A --> E[Ficheros y formatos]
     A --> F[Streams y colecciones]
+    A --> J[Logging]
     A --> G[Concurrencia y asíncrono]
     A --> H[Excepciones y patrón result]
+    A --> K[Pruebas con JUnit y Mockito]
+    A --> L[SQLite con JDBI]
+    A --> M[APIs con Retrofit]
     B --> B1[JDK, JVM y Gradle Wrapper]
     C --> C1[Tabla puente de sintaxis]
     D --> D1[Clases, interfaces y sealed]
+    I --> I1[Anotaciones y documentación]
     E --> E1[NIO.2, CSV y JSON]
     F --> F1[Operaciones y coleccionadores]
+    J --> J1[Niveles y patrones de mensaje]
     G --> G1[Hilos, pools y futuros]
     H --> H1[Árbol de excepciones y Result]
+    K --> K1[Anotaciones, mocks y asserts]
+    L --> L1[Consultas y transacciones]
+    M --> M1[Rutas, convertidores y errores]
     style A fill:#2196F3,color:#fff
     style B fill:#4CAF50,color:#fff
     style C fill:#4CAF50,color:#fff
     style D fill:#4CAF50,color:#fff
+    style I fill:#4CAF50,color:#fff
     style E fill:#4CAF50,color:#fff
     style F fill:#4CAF50,color:#fff
+    style J fill:#4CAF50,color:#fff
     style G fill:#4CAF50,color:#fff
     style H fill:#4CAF50,color:#fff
+    style K fill:#4CAF50,color:#fff
+    style L fill:#4CAF50,color:#fff
+    style M fill:#4CAF50,color:#fff
     style B1 fill:#607D8B,color:#fff
     style C1 fill:#607D8B,color:#fff
     style D1 fill:#607D8B,color:#fff
+    style I1 fill:#607D8B,color:#fff
     style E1 fill:#607D8B,color:#fff
     style F1 fill:#607D8B,color:#fff
+    style J1 fill:#607D8B,color:#fff
     style G1 fill:#607D8B,color:#fff
     style H1 fill:#607D8B,color:#fff
+    style K1 fill:#607D8B,color:#fff
+    style L1 fill:#607D8B,color:#fff
+    style M1 fill:#607D8B,color:#fff
 ```
 
-## 7.2. Conceptos clave
+## 12.2. Conceptos clave
 
 ### Guía de supervivencia
 
@@ -92,6 +117,14 @@ graph TD
 - **`sealed` y `permits`:** cierran la jerarquía y obligan a listar las subclases.
 - **`record`:** clase de datos inmutables con accessors sin `get`.
 
+### Lombok y Javadoc
+
+- **Anotaciones de datos:** `@Data`, `@Getter` y `@Setter` generan los métodos de acceso de una clase con estado.
+- **`@Builder`:** construcción paso a paso de objetos con muchos campos opcionales.
+- **`@Slf4j`:** declara el `Logger` de la clase sin escribir la línea a mano.
+- **Javadoc:** comentario `/** */` con `@param`, `@return` y `@throws` que documenta la firma.
+- **Dos fases de compilación:** Lombok transforma el código antes de que lo vea el compilador.
+
 ### Ficheros y formatos
 
 - **`Path` y `Files`:** la API moderna de ficheros con métodos estáticos.
@@ -107,6 +140,14 @@ graph TD
 - **Flujos perezosos:** operaciones intermedias encadenadas y una sola terminal.
 - **Coleccionadores:** `groupingBy`, `joining`, `toMap` y `counting`.
 - **`Optional`:** contenedor que obliga a preguntar si hay valor antes de cogerlo.
+
+### Logging
+
+- **SLF4J:** la fachada que decide qué librería de registro usa el programa.
+- **Logback:** la implementación que escribe los registros, por defecto en Spring Boot.
+- **Niveles:** `trace`, `debug`, `info`, `warn` y `error`, de menor a mayor gravedad.
+- **Patrón de mensaje:** sustitución con llaves, `logger.info("Pedido {} de {}", id, cliente)`.
+- **Configuración:** fichero `logback-spring.xml` o propiedades para fijar formato y nivel.
 
 ### Concurrencia y asíncrono
 
@@ -124,7 +165,31 @@ graph TD
 - **Excepciones personalizadas:** clases propias con mensaje de negocio legible.
 - **`Resultado`:** interfaz sellada con `Ok` y `Fallo` para los errores previstos.
 
-## 7.3. Herramientas y perfiles
+### Pruebas con JUnit y Mockito
+
+- **JUnit 5:** `@Test`, `@BeforeEach` y las aserciones de `Assertions`.
+- **Patrón AAA:** organizar, ejecutar y comprobar, comentado en cada prueba.
+- **Mockito:** `@Mock` crea el doble de una dependencia y `when` programa su respuesta.
+- **`verify`:** comprueba que el colaborador se llamó con los argumentos esperados.
+- **Unidad frente a integración:** una prueba aísla la lógica y la otra monta la pieza entera.
+
+### SQLite con JDBI
+
+- **JDBI:** capa ligera sobre JDBC que devuelve objetos sin recorrer `ResultSet` a mano.
+- **`Jdbi.create`:** abre la conexión y registra los mapeos de tipos.
+- **`@SqlQuery` y `@SqlUpdate`:** declaran la sentencia sobre los métodos de una interfaz.
+- **SQLite:** base embebida en un fichero, sin servidor que levantar.
+- **Transacciones:** `inTransaction` agrupa varias escrituras en un solo compromiso.
+
+### APIs con Retrofit
+
+- **Retrofit:** cliente HTTP declarativo montado sobre una interfaz Java.
+- **`@GET` y `@POST`:** anotaciones que fijan la ruta de cada método.
+- **Convertidor:** Jackson transforma la respuesta JSON en objetos del modelo.
+- **Estado de la respuesta:** `Response.isSuccessful()` antes de tocar el cuerpo.
+- **Encadenado:** `CompletableFuture` para lanzar la petición sin bloquear el hilo.
+
+## 12.3. Herramientas y perfiles
 
 ### SDK y CLI
 
@@ -148,7 +213,7 @@ graph TD
 - **IntelliJ IDEA** es la alternativa de JetBrains centrada en Java.
 - **Visual Studio Code** sirve como editor ligero multiplataforma.
 
-## 7.4. Errores comunes a evitar
+## 12.4. Errores comunes a evitar
 
 | Error | Por qué está mal | Cómo evitarlo |
 |-------|------------------|---------------|
@@ -163,7 +228,7 @@ graph TD
 | **Parsear CSV con comas dentro** | El `split` parte el valor por la mitad | Validar columnas o usar biblioteca |
 | **Olvidar cerrar recursos** | Fugas de ficheros y conexiones | `try-with-resources` siempre |
 
-## 7.5. Checklist de supervivencia
+## 12.5. Checklist de supervivencia
 
 Antes de dar por cerrado el apartado, asegúrate de poder responder **SÍ** a estas preguntas:
 
@@ -178,7 +243,7 @@ Antes de dar por cerrado el apartado, asegúrate de poder responder **SÍ** a es
 
 > 🔧 **Truco:** si al mirar una línea de C# te sale la palabra de Java sin pensar, el apartado está aprendido; si te paras, repasa la tabla puente del punto 1.
 
-## 7.6. Glosario de términos
+## 12.6. Glosario de términos
 
 | Término | Definición |
 |---------|------------|
@@ -197,7 +262,7 @@ Antes de dar por cerrado el apartado, asegúrate de poder responder **SÍ** a es
 | **Excepción comprobada** | Excepción que el compilador obliga a capturar o declarar |
 | **Patrón result** | Devolver el resultado o el error en el mismo valor, sin lanzar nada |
 
-## 7.7. Ejercicios de repaso
+## 12.7. Ejercicios de repaso
 
 1. **Diferencias:** escribe tres diferencias entre C# y Java en el punto de entrada, en las constantes y en las propiedades.
 
@@ -211,7 +276,7 @@ Antes de dar por cerrado el apartado, asegúrate de poder responder **SÍ** a es
 
 6. **Errores:** decide si cada caso va con excepción o con `Resultado`: el disco no responde, el precio es negativo, no existe el usuario y el fichero de configuración falta.
 
-## 7.8. ¿Qué viene después?
+## 12.8. ¿Qué viene después?
 
 En el apartado **Servicios web con Spring Boot** montas sobre estas bases la segunda mitad de la unidad: controladores REST, inyección de dependencias, acceso a bases de datos con JPA, seguridad con JWT y despliegue con Docker. Todo lo que has practicado aquí, desde los `record` hasta los `CompletableFuture`, aparece dentro de un servicio real.
 
@@ -226,7 +291,7 @@ En el apartado **Servicios web con Spring Boot** montas sobre estas bases la seg
 - [ ] Comprueba `user.dir` antes de programar una ruta de fichero
 - [ ] Ejecuta el proyecto desde el IDE y desde la terminal al menos una vez
 
-## 7.9. Mapa de conexiones entre temas
+## 12.9. Mapa de conexiones entre temas
 
 ```mermaid
 graph LR

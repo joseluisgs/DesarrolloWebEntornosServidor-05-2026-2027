@@ -1,26 +1,26 @@
-- [3. Ficheros y formatos de intercambio](#3-ficheros-y-formatos-de-intercambio)
-  - [3.1. La API de ficheros de Java](#31-la-api-de-ficheros-de-java)
-    - [3.1.1. Rutas y ficheros](#311-rutas-y-ficheros)
-    - [3.1.2. Recursos con try-with-resources](#312-recursos-con-try-with-resources)
-  - [3.2. Rutas del proyecto](#32-rutas-del-proyecto)
-  - [3.3. CSV: datos tabulares](#33-csv-datos-tabulares)
-    - [3.3.1. Leer un CSV](#331-leer-un-csv)
-    - [3.3.2. Escribir un CSV](#332-escribir-un-csv)
-  - [3.4. JSON: el formato por defecto de la web](#34-json-el-formato-por-defecto-de-la-web)
-    - [3.4.1. Jackson en el proyecto](#341-jackson-en-el-proyecto)
-    - [3.4.2. Leer JSON](#342-leer-json)
-    - [3.4.3. Escribir JSON](#343-escribir-json)
-  - [3.5. XML y otros formatos](#35-xml-y-otros-formatos)
-  - [3.6. Buenas prácticas](#36-buenas-prácticas)
-  - [3.7. Reto: importa y exporta tu catálogo de Funkos](#37-reto-importa-y-exporta-tu-catálogo-de-funkos)
-    - [3.7.1. Contexto](#371-contexto)
-    - [3.7.2. Modelo de datos](#372-modelo-de-datos)
-    - [3.7.3. Almacenamiento](#373-almacenamiento)
-    - [3.7.4. Retos](#374-retos)
+- [4. Ficheros y formatos de intercambio](#4-ficheros-y-formatos-de-intercambio)
+  - [4.1. La API de ficheros de Java](#41-la-api-de-ficheros-de-java)
+    - [4.1.1. Rutas y ficheros](#411-rutas-y-ficheros)
+    - [4.1.2. Recursos con try-with-resources](#412-recursos-con-try-with-resources)
+  - [4.2. Rutas del proyecto](#42-rutas-del-proyecto)
+  - [4.3. CSV: datos tabulares](#43-csv-datos-tabulares)
+    - [4.3.1. Leer un CSV](#431-leer-un-csv)
+    - [4.3.2. Escribir un CSV](#432-escribir-un-csv)
+  - [4.4. JSON: el formato por defecto de la web](#44-json-el-formato-por-defecto-de-la-web)
+    - [4.4.1. Jackson en el proyecto](#441-jackson-en-el-proyecto)
+    - [4.4.2. Leer JSON](#442-leer-json)
+    - [4.4.3. Escribir JSON](#443-escribir-json)
+  - [4.5. XML y otros formatos](#45-xml-y-otros-formatos)
+  - [4.6. Buenas prácticas](#46-buenas-prácticas)
+  - [4.7. Reto: importa y exporta tu catálogo de Funkos](#47-reto-importa-y-exporta-tu-catálogo-de-funkos)
+    - [4.7.1. Contexto](#471-contexto)
+    - [4.7.2. Modelo de datos](#472-modelo-de-datos)
+    - [4.7.3. Almacenamiento](#473-almacenamiento)
+    - [4.7.4. Retos](#474-retos)
 
 
 
-# 3. Ficheros y formatos de intercambio
+# 4. Ficheros y formatos de intercambio
 
 > 💡 **Punto de partida:** Abres la carpeta de tu práctica y ves tres ficheros: un `.txt` con notas sueltas, un `.csv` con el inventario que te pasó el profesor y un `.json` con los datos de ejemplo de la API. Los tres son texto plano, y los tres se leen con el mismo lenguaje de siempre: abrir, leer línea a línea y cerrar. En este punto aprendes a hacerlo en Java y a pasar de un formato a otro sin romper nada.
 
@@ -37,11 +37,11 @@ En este punto aprenderás a leer y escribir ficheros con la API de ficheros de J
 
 📌 **Ejemplo real:** Spotify te deja exportar tu biblioteca de canciones en un CSV con el botón de "Descargar datos". Ese fichero es exactamente el mismo que vas a leer y escribir en este punto, con la misma estructura de filas y columnas.
 
-## 3.1. La API de ficheros de Java
+## 4.1. La API de ficheros de Java
 
 La clase `File` de las primeras versiones de Java quedó obsoleta en la práctica: desde Java 7 se usa la API de ficheros de `java.nio.file`, que trabaja con rutas tipadas (`Path`) y métodos estáticos (`Files`).
 
-### 3.1.1. Rutas y ficheros
+### 4.1.1. Rutas y ficheros
 
 `Path` representa una ruta y `Files` tiene los métodos para operar con ella. Leer un fichero entero y escribirlo de vuelta es una línea en cada caso:
 
@@ -75,7 +75,7 @@ try (Stream<String> lineas = Files.lines(ruta)) {
 
 > 📝 **Nota:** `Files.lines` devuelve un flujo que hay que cerrar, igual que un `BufferedReader`. Por eso va dentro de un `try-with-resources`, que es el tema que viene ahora.
 
-### 3.1.2. Recursos con try-with-resources
+### 4.1.2. Recursos con try-with-resources
 
 Un recurso es cualquier cosa que se abre y hay que cerrar: un fichero, una conexión de red, un stream. Java ofrece el mismo `try-with-resources` que C#, con la única diferencia de que el recurso debe implementar `AutoCloseable`.
 
@@ -98,7 +98,7 @@ Las dos reglas de oro son las de siempre:
 
 📌 **Ejemplo real:** cuando descargas un fichero grande desde el navegador y ves la barra de progreso, el programa va escribiendo por trozos y cerrando el stream al terminar. Si no lo cerrara, el fichero quedaría incompleto.
 
-## 3.2. Rutas del proyecto
+## 4.2. Rutas del proyecto
 
 La ruta que escribes a mano es relativa: se resuelve desde el directorio de trabajo del proceso, que no siempre es donde está el fichero `.java`.
 
@@ -118,7 +118,7 @@ System.out.println("Fichero completo: " + fichero.toAbsolutePath());
 
 > ⚠️ **Advertencia:** el directorio de trabajo de `gradlew run` es la raíz del proyecto, el de Rider puede ser la carpeta del módulo y el de un contenedor Docker es otra distinta. Antes de programar una ruta, mira `user.dir` y confirma dónde cae.
 
-## 3.3. CSV: datos tabulares
+## 4.3. CSV: datos tabulares
 
 Un CSV es un texto donde cada línea es una fila y cada campo está separado por una coma. Se abre en cualquier editor y en cualquier hoja de cálculo, por eso es el formato preferido para volcados de datos.
 
@@ -129,7 +129,7 @@ id,nombre,categoria,anio,precio
 3,Leo,Funko Original,2024,15.5
 ```
 
-### 3.3.1. Leer un CSV
+### 4.3.1. Leer un CSV
 
 La idea es siempre la misma: leer línea a línea, separar cada línea por el delimitador y convertir cada trozo en el tipo que necesites. Con los Streams, el recorrido se lee de arriba abajo.
 
@@ -158,7 +158,7 @@ try (Stream<String> lineas = Files.lines(ruta)) {
 
 > ⚠️ **Advertencia:** el `split(",")` se rompe si un valor contiene comas o saltos de línea, por ejemplo un nombre con "Marvel, 2023". En un ejercicio de clase basta con evitar esas comas en los datos; en producción se usa una biblioteca de CSV como OpenCSV o Super CSV.
 
-### 3.3.2. Escribir un CSV
+### 4.3.2. Escribir un CSV
 
 La escritura es el proceso inverso: un `StringBuilder` por fila, unión de campos con comas y una línea por fichero.
 
@@ -175,7 +175,7 @@ funkos.forEach(f -> sb.append(f.Id()).append(',')
 Files.writeString(salida, sb.toString());
 ```
 
-## 3.4. JSON: el formato por defecto de la web
+## 4.4. JSON: el formato por defecto de la web
 
 JSON es el lenguaje en el que hablan las APIs modernas: texto legible para personas y máquinas, con objetos entre llaves y pares clave-valor.
 
@@ -186,7 +186,7 @@ JSON es el lenguaje en el que hablan las APIs modernas: texto legible para perso
 ]
 ```
 
-### 3.4.1. Jackson en el proyecto
+### 4.4.1. Jackson en el proyecto
 
 Jackson es la biblioteca de JSON del mundo Java, y Spring Boot la trae ya incluida en cualquier proyecto web. Si el ejemplo es de consola, se añade a `build.gradle.kts`:
 
@@ -198,7 +198,7 @@ dependencies {
 
 La pieza central es `ObjectMapper`, una fábrica que convierte entre objetos y JSON en los dos sentidos.
 
-### 3.4.2. Leer JSON
+### 4.4.2. Leer JSON
 
 Leer consiste en decirle a `ObjectMapper` qué tipo de objeto espera encontrar. Si es una lista, el tipo completo se pasa en un `TypeReference` para que los genéricos no se pierdan en la traducción.
 
@@ -220,7 +220,7 @@ funkos.forEach(System.out::println);
 
 > 📝 **Nota:** los `record` de Java se leen y escriben con Jackson sin configuración extra desde la versión 2.12. Los atributos deben llamarse igual en el objeto y en el JSON; si no coincide, se usa `@JsonProperty("otroNombre")` sobre el campo.
 
-### 3.4.3. Escribir JSON
+### 4.4.3. Escribir JSON
 
 La escritura ofrece tres destinos: una cadena en memoria, una cadena con sangría legible o el fichero directamente. Elige según dónde vaya a acabar el JSON.
 
@@ -237,7 +237,7 @@ mapper.writerWithDefaultPrettyPrinter().writeValue(Path.of("data/funkos-copia.js
 
 📌 **Ejemplo real:** cuando pides tus datos a Instagram, te llega un ZIP con un `json` enorme dentro. Ese fichero es el resultado de llamar a un `writeValue` sobre toda la base de datos de tu cuenta.
 
-## 3.5. XML y otros formatos
+## 4.5. XML y otros formatos
 
 XML fue el formato de intercambio dominante durante años y sigue vivo en configuraciones y en webs antiguas. La estructura es similar a la de HTML, con etiquetas anidadas y un esquema opcional que valida la forma.
 
@@ -259,7 +259,7 @@ En Java se lee con JAXB o con parsers de SAX y DOM, pero en proyectos nuevos el 
 | **XML** | Etiquetas anidadas con esquema | Configuraciones antiguas, documentos firmados |
 | **TXT** | Texto libre, sin estructura | Notas, logs, ficheros de texto plano |
 
-## 3.6. Buenas prácticas
+## 4.6. Buenas prácticas
 
 - **Cierra siempre los recursos**: `try-with-resources` en cada fichero, stream o conexión que abras.
 - **No pierdas las excepciones**: `catch (IOException)` con un `System.err.println` o con una excepción propia; nunca un catch vacío.
@@ -268,13 +268,13 @@ En Java se lee con JAXB o con parsers de SAX y DOM, pero en proyectos nuevos el 
 - **Jackson para JSON, sin manuales**: no escribas un parser a mano; la biblioteca ya resuelve los casos raros, incluidos los acentos y los emojis.
 - **Mira `user.dir` antes de programar una ruta**: la mayoría de los errores de ficheros en clase son rutas que caen en otro sitio.
 
-## 3.7. Reto: importa y exporta tu catálogo de Funkos
+## 4.7. Reto: importa y exporta tu catálogo de Funkos
 
-### 3.7.1. Contexto
+### 4.7.1. Contexto
 
 El proveedor de tu tienda te pasa el catálogo completo en un CSV, y el equipo te pide que lo cargues en el repositorio, lo consultes con Streams y lo devuelvas en JSON para que la web lo consuma. Todo con el mismo modelo que ya tienes, sin base de datos todavía.
 
-### 3.7.2. Modelo de datos
+### 4.7.2. Modelo de datos
 
 El modelo es el record de siempre, con los cinco campos que aparecen en el CSV del proveedor.
 
@@ -282,7 +282,7 @@ El modelo es el record de siempre, con los cinco campos que aparecen en el CSV d
 public record Funko(int Id, String Nombre, String Categoria, int Anio, double Precio) { }
 ```
 
-### 3.7.3. Almacenamiento
+### 4.7.3. Almacenamiento
 
 El repositorio ya no vive solo en memoria: carga desde un CSV al arrancar y guarda en JSON cuando se le pide.
 
@@ -324,11 +324,11 @@ public class RepositorioFunkos
 }
 ```
 
-### 3.7.4. Retos
+### 4.7.4. Retos
 
 1. **En papel primero:** dibuja en una hoja el recorrido de un dato desde el CSV del proveedor hasta el JSON de salida, y anota en qué punto se convierte de cadena a objeto y de objeto a cadena
 2. Crea el fichero `data/funkos.csv` con la cabecera y cinco filas de datos de ejemplo
-3. Implementa el repositorio del apartado 3.7.3 con su `cargarDesdeCsv` y su `guardarComoJson`
+3. Implementa el repositorio del apartado 4.7.3 con su `cargarDesdeCsv` y su `guardarComoJson`
 4. Escribe un `Main` que cargue el CSV, imprima el total de figuras y las agrupe por categoría con un `Collectors.groupingBy`
 5. Añade al `Main` el volcado a `data/funkos-copia.json` y comprueba en el explorador que el fichero tiene sangría y los cinco registros
 6. Ejecuta con `.\\gradlew.bat run` y verifica que no sale ninguna excepción de fichero en la consola
