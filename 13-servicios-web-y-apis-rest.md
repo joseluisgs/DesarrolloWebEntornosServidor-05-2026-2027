@@ -6,6 +6,7 @@
     - [13.4.1. Qué es Spring](#1341-qu%C3%A9-es-spring)
     - [13.4.2. Módulos y proyectos](#1342-m%C3%B3dulos-y-proyectos)
     - [13.4.3. Qué añade Spring Boot](#1343-qu%C3%A9-a%C3%B1ade-spring-boot)
+    - [13.4.4. Starters y BOM: por qué no llevan versión](#1344-starters-y-bom-por-qu%C3%A9-no-llevan-versi%C3%B3n)
   - [13.5. El primer servicio: estructura y punto de entrada](#135-el-primer-servicio-estructura-y-punto-de-entrada)
   - [13.6. El primer controlador REST](#136-el-primer-controlador-rest)
   - [13.7. Arrancar y probar el servicio](#137-arrancar-y-probar-el-servicio)
@@ -159,6 +160,36 @@ graph LR
 En resumen: **Spring es el motor y Spring Boot es la forma cómoda de arrancarlo**. Todo lo que hagas en los puntos siguientes usa Spring por debajo, y todo se ejecuta gracias a Boot.
 
 > 📝 **Nota:** el proyecto nace en Spring Initializr, tal como viste en el punto 0: tipo Gradle (Kotlin DSL), Java 25, paquete propio y el starter de web.
+
+### 13.4.4. Starters y BOM: por qué no llevan versión
+
+Un **starter** es una dependencia con nombre de tarea que agrupa las librerías necesarias para una capacidad, todas en versiones que encajan entre sí: `spring-boot-starter-webmvc` trae Spring MVC, la validación, Jackson y Tomcat; `spring-boot-starter-data-jpa` trae Spring Data JPA, Hibernate y el pool de conexiones. Su otra mitad es la autoconfiguración: al detectar el starter, Boot monta esas piezas con valores razonables. Añadir un starter es pedir una capacidad, no una librería suelta.
+
+Detrás de los starters está el **BOM** (*Bill of Materials*): un POM que no lleva código, solo una tabla de versiones. Declara qué versión de cada librería del ecosistema es compatible con las demás, y Gradle la aplica en bloque para que tú no escribas el número en cada dependencia. Spring Boot publica el suyo (`spring-boot-dependencies`) y el plugin lo aplica al proyecto; por eso los starters van sin versión:
+
+```kotlin
+dependencies {
+    implementation("org.springframework.boot:spring-boot-starter-webmvc")
+    implementation("org.springframework.boot:spring-boot-starter-data-jpa")
+}
+```
+
+Si escribieras las versiones a mano, acabarías emparejando Spring MVC 7.0 con Spring Data 3.9 y el desajuste saldría en ejecución.
+
+Cuando una librería no la gestiona Boot, se importa su BOM. Hay dos formas de hacerlo:
+
+| Dónde | Cómo | Cuándo |
+|-------|------|--------|
+| En una dependencia | `implementation(platform("org.junit:junit-bom:5.10.0"))` | Gradle puro, sin gestor de dependencias de Spring |
+| Para todo el proyecto | `dependencyManagement { imports { mavenBom("org.springframework.cloud:spring-cloud-dependencies:2026.0.1") } }` | Ecosistemas con su propia tabla de versiones, como Spring Cloud |
+
+Con el BOM de Spring Cloud importado, las dependencias del gateway o de Eureka se escriben sin versión y toman la del BOM. La versión del BOM tiene que ir alineada con Spring Boot: Spring Cloud 2026.0.1 corresponde a Boot 4.2.1, según la tabla de compatibilidad de Spring Cloud.
+
+| Pieza | Qué es | Qué te evita |
+|-------|--------|--------------|
+| **Starter** | Conjunto de dependencias curadas para una capacidad | Elegir y emparejar librerías a mano |
+| **BOM** | POM con la tabla de versiones compatibles | Escribir versiones y que se desalineen |
+| **Autoconfiguración** | Configuración por defecto que detecta los starters | Montar a mano el contexto, el servidor y los beans |
 
 ## 13.5. El primer servicio: estructura y punto de entrada
 

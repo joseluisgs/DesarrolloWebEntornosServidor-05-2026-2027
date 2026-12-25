@@ -53,11 +53,11 @@ No es una técnica nueva: son los principios SOLID que ya conoces, aplicados con
 - **Abierto/cerrado (OCP)**: cambiar el almacén no modifica los casos de uso: se añade otra implementación.
 - **Segregación de interfaces (ISP)**: interfaces pequeñas; el dominio solo pide lo que usa.
 
-El DIP es la pieza central: si el servicio pide `RepositorioProductos` (una interfaz) en vez de una clase concreta, la dependencia apunta hacia el concepto, y la implementación se sustituye sin tocar nada.
+El DIP es la pieza central: si el servicio pide `IProductoRepository` (una interfaz) en vez de una clase concreta, la dependencia apunta hacia el concepto, y la implementación se sustituye sin tocar nada.
 
 ```java
-// El dominio declara QUÉ necesita, no CÓMO se hace
-public interface RepositorioProductos
+// repositories declara QUÉ necesita, no CÓMO se hace
+public interface IProductoRepository
 {
     List<Producto> findAll();
     Optional<Producto> findById(long id);
@@ -99,29 +99,36 @@ La regla que da nombre a la arquitectura: **las dependencias siempre apuntan hac
 
 En la práctica, el síntoma de incumplimiento es un `import` sospechoso: si una clase de dominio importa algo de `org.springframework` o de `jakarta.persistence`, la flecha se está yendo al revés.
 
-> 📝 **Nota:** en el modelo de la UD02 la Clean Architecture tenía los mismos anillos con otros nombres (entidades, casos de uso, adaptadores); el esquema mental es el mismo y en la JVM se implementa con paquetes e interfaces.
+> 📝 **Nota:** en el modelo de la UD02 la Clean Architecture tenía los mismos anillos con otros nombres (entidades, casos de uso, adaptadores); el esquema mental es el mismo y en la JVM del curso se implementa con las carpetas del apartado 21.5.
 
 ## 21.5. Estructura de paquetes en un proyecto Spring
 
-La teoría se traduce en carpetas. La organización por dominio es la más común:
+La teoría se traduce en carpetas. Como en la UD02, en el curso no separamos proyectos por capas: **organizamos por carpetas dentro de un solo proyecto**, y cada carpeta es un paquete de Java.
 
 ```
 src/main/java/dev/joseluisgs/productos/
-├── domain/
-│   ├── model/Producto.java
-│   └── repository/RepositorioProductos.java      (interfaz)
-├── application/
-│   └── ProductosService.java                     (casos de uso)
-├── infrastructure/
-│   ├── persistence/RepositorioProductosJpa.java  (implementación)
-│   ├── web/ProductosController.java
-│   └── config/...
+├── controllers/ProductosController.java        # Endpoints HTTP
+├── services/
+│   ├── IProductoService.java                   # Interfaz del servicio
+│   └── ProductoService.java                    # Lógica de negocio
+├── repositories/
+│   ├── IProductoRepository.java                # Interfaz del contrato
+│   └── ProductoRepositoryMemoria.java          # Implementación concreta
+├── models/Producto.java                        # Modelo de dominio
+├── dtos/                                       # DTOs de entrada y salida
+├── mappers/ProductoMapper.java                 # Traducción DTO <-> modelo
+├── exceptions/ProductoNotFoundException.java   # Excepción de dominio
+├── config/                                     # Config classes de DI
 └── ProductosApplication.java
 ```
 
+La implementación concreta de `repositories` cambia según lo que tengas: en este punto, un mapa en memoria; en el punto 22, una clase JPA; en el punto 30, un fichero. La interfaz y el servicio no se enteran.
+
+La interfaz del repositorio vive en `repositories`, y la implementación concreta en la misma carpeta, detrás de ella:
+
 ```java
-// domain/repository: la interfaz vive en el dominio
-public interface RepositorioProductos
+// repositories: la interfaz del contrato
+public interface IProductoRepository
 {
     List<Producto> findAll();
     void save(Producto producto);
@@ -129,44 +136,50 @@ public interface RepositorioProductos
 ```
 
 ```java
-// infrastructure/persistence: la implementación concreta, fuera
+// repositories: la implementación concreta, detrás de la interfaz
 @Repository
-public class RepositorioProductosJpa implements RepositorioProductos
+public class ProductoRepositoryMemoria implements IProductoRepository
 {
-    private final ProductosJpaRepository jpa;
-
-    public RepositorioProductosJpa(ProductosJpaRepository jpa)
-    {
-        this.jpa = jpa;
-    }
+    private final Map<Long, Producto> almacen = new ConcurrentHashMap<>();
+    private long nextId = 1;
 
     @Override
     public List<Producto> findAll()
     {
-        return jpa.findAll();
+        return List.copyOf(almacen.values());
     }
 
     @Override
     public void save(Producto producto)
     {
-        jpa.save(producto);
+        long id = producto.Id() > 0 ? producto.Id() : nextId++;
+        almacen.put(id, new Producto(id, producto.Nombre(), producto.Categoria(), producto.Precio()));
     }
 }
 ```
 
-El servicio (capa de aplicación) solo ve la interfaz:
+El servicio vive en `services` y solo ve la interfaz del repositorio:
+
+```java
+// services: interfaz + implementación
+public interface IProductoService
+{
+    List<Producto> findAll();
+}
+```
 
 ```java
 @Service
-public class ProductosService
+public class ProductoService implements IProductoService
 {
-    private final RepositorioProductos repositorio;   // la interfaz, no la clase
+    private final IProductoRepository repositorio;   // la interfaz, no la clase
 
-    public ProductosService(RepositorioProductos repositorio)
+    public ProductoService(IProductoRepository repositorio)
     {
         this.repositorio = repositorio;
     }
 
+    @Override
     public List<Producto> findAll()
     {
         return repositorio.findAll();
@@ -180,18 +193,24 @@ Y Spring resuelve qué implementación inyectar en cuanto hay una sola candidata
 
 La pieza que más se repite en los proyectos reales es el repositorio, y la arquitectura limpia le da un papel doble: es la puerta de datos del dominio y el contrato que la infraestructura debe cumplir.
 
-- **En el dominio**: la interfaz con los métodos que el negocio necesita, en su lenguaje (`findAll`, `porCategoria`).
-- **En la infraestructura**: la implementación con JPA, con JDBC o con un fichero JSON.
+- **En `repositories`**: la interfaz con los métodos que el negocio necesita, en su lenguaje (`findAll`, `porCategoria`).
+- **En la misma carpeta**: la implementación con JPA, con JDBC o con un fichero JSON.
 - **En los tests**: un doble en memoria que no toca nada, como el de los puntos 9 y 20.
 
 ```java
-// Doble de prueba en memoria: el dominio no se entera
-public class RepositorioFalso implements RepositorioProductos
+// Doble de prueba en memoria: el servicio no se entera
+public class ProductoRepositoryFalso implements IProductoRepository
 {
     private final List<Producto> datos = new ArrayList<>();
 
     @Override
     public List<Producto> findAll() { return datos; }
+
+    @Override
+    public Optional<Producto> findById(long id)
+    {
+        return datos.stream().filter(p -> p.Id() == id).findFirst();
+    }
 
     @Override
     public void save(Producto producto) { datos.add(producto); }
@@ -217,10 +236,10 @@ La recompensa se ve en el punto 20: cada capa se prueba con lo que tiene.
 
 | Capa | Cómo se prueba | Velocidad |
 |------|----------------|-----------|
-| **Dominio** | Tests puros, sin dependencias | Milisegundos |
-| **Aplicación** | Con el repositorio doblado | Milisegundos |
-| **Infraestructura** | Con `@DataJpaTest` o la base real | Segundos |
-| **Controladores** | Con MockMvc (`@WebMvcTest`) | Segundos |
+| **Models** | Tests puros, sin dependencias | Milisegundos |
+| **Services** | Con el repositorio doblado | Milisegundos |
+| **Repositories** | Con `@DataJpaTest` o la base real | Segundos |
+| **Controllers** | Con MockMvc (`@WebMvcTest`) | Segundos |
 
 Y el cambio más visible: cambiar el repositorio JPA por uno de ficheros mueve una carpeta, no quince clases.
 
@@ -228,8 +247,8 @@ Y el cambio más visible: cambiar el repositorio JPA por uno de ficheros mueve u
 
 ## 21.9. Buenas prácticas
 
-- **El dominio no importa de Spring**: si tu entidad lleva `@Entity`, es infraestructura; si es un `record` puro, es dominio.
-- **Interfaces en el dominio, implementaciones en infraestructura**: la flecha siempre hacia dentro.
+- **Los modelos no importan de Spring**: si tu entidad lleva `@Entity`, es persistencia; si es un `record` puro, es modelo de dominio.
+- **Interfaces en `repositories`, implementaciones detrás**: el servicio inyecta `IProductoRepository`, nunca la clase concreta; la flecha siempre hacia la interfaz.
 - **Un caso de uso por operación de negocio**: `CrearProducto` se lee mejor que un servicio con veinte métodos.
 - **Controladores delgados**: si validan, calculan y guardan, están haciendo de servicio.
 - **DTOs en la frontera**: la entidad no cruza hacia afuera.
@@ -240,26 +259,26 @@ Y el cambio más visible: cambiar el repositorio JPA por uno de ficheros mueve u
 
 ### 21.10.1. Contexto
 
-FunkoApp tiene el CRUD del punto 15 con el mapa dentro del controlador. El equipo pide reorganizarlo con arquitectura limpia: dominio con el modelo y la interfaz del repositorio, aplicación con el caso de uso, infraestructura con el repositorio en memoria y el controlador, y los tests de cada capa en su sitio.
+FunkoApp tiene el CRUD del punto 15 con el mapa dentro del controlador. El equipo pide reorganizarlo con las carpetas del curso: `models` con el modelo, `repositories` con la interfaz del repositorio y su implementación en memoria, `services` con el caso de uso, `controllers` con el controlador, y los tests de cada carpeta en su sitio.
 
 ### 21.10.2. Modelo de datos
 
-El modelo es el record de cinco campos, ahora en la capa de dominio.
+El modelo es el record de cinco campos, ahora en la carpeta `models`.
 
 ```java
-package dev.joseluisgs.productos.domain.model;
+package dev.joseluisgs.productos.models;
 
 public record Funko(long Id, String Nombre, String Categoria, double Precio, boolean Activo) { }
 ```
 
 ### 21.10.3. Almacenamiento
 
-El contrato vive en el dominio y la implementación en infraestructura:
+El contrato vive en `repositories` y la implementación en memoria en la misma carpeta:
 
 ```java
-package dev.joseluisgs.productos.domain.repository;
+package dev.joseluisgs.productos.repositories;
 
-public interface RepositorioFunkos
+public interface IFunkoRepository
 {
     List<Funko> findAll();
     Optional<Funko> findById(long id);
@@ -269,13 +288,13 @@ public interface RepositorioFunkos
 ```
 
 ```java
-package dev.joseluisgs.productos.infrastructure.persistence;
+package dev.joseluisgs.productos.repositories;
 
 @Repository
-public class RepositorioFunkosMemoria implements RepositorioFunkos
+public class FunkoRepositoryMemoria implements IFunkoRepository
 {
     private final Map<Long, Funko> almacen = new ConcurrentHashMap<>();
-    private long siguienteId = 1;
+    private long nextId = 1;
 
     @Override
     public List<Funko> findAll() { return List.copyOf(almacen.values()); }
@@ -286,7 +305,7 @@ public class RepositorioFunkosMemoria implements RepositorioFunkos
     @Override
     public Funko save(Funko funko)
     {
-        long id = funko.Id() > 0 ? funko.Id() : siguienteId++;
+        long id = funko.Id() > 0 ? funko.Id() : nextId++;
         Funko guardado = new Funko(id, funko.Nombre(), funko.Categoria(), funko.Precio(), funko.Activo());
         almacen.put(id, guardado);
         return guardado;
@@ -300,17 +319,17 @@ public class RepositorioFunkosMemoria implements RepositorioFunkos
 ### 21.10.4. Retos
 
 1. **En papel primero:** dibuja en una hoja los tres anillos del apartado 21.3 y coloca cada clase que ya tienes de FunkoApp en el suyo; anota los imports que se quedarían fuera
-2. Crea la estructura de paquetes `domain`, `application` e `infrastructure` y mueve el record a `domain.model`
-3. Declara `RepositorioFunkos` como interfaz en `domain.repository` e implementa `RepositorioFunkosMemoria` en `infrastructure.persistence`
-4. Escribe el caso de uso `FunkosService` en `application`, inyectando solo la interfaz, y comprueba que no tiene ningún import de infraestructura
-5. Deja el controlador en `infrastructure.web`, delgado, llamando al caso de uso
+2. Crea la estructura de carpetas `models`, `repositories`, `services` y `controllers` y mueve el record a `models`
+3. Declara `IFunkoRepository` como interfaz en `repositories` e implementa `FunkoRepositoryMemoria` en la misma carpeta
+4. Escribe el caso de uso `IFunkoService` con su implementación `FunkoService` en `services`, inyectando solo la interfaz, y comprueba que no tiene ningún import de JPA ni de controladores
+5. Deja el controlador en `controllers`, delgado, llamando al caso de uso
 6. Arranca con `.\\gradlew.bat bootRun` y verifica que el `GET /funkos` sigue respondiendo igual que antes
-7. Escribe un test unitario del caso de uso con un `RepositorioFalso` en memoria, sin `@SpringBootTest`, y comprueba que corre en milisegundos
+7. Escribe un test unitario del caso de uso con un `FunkoRepositoryFalso` en memoria, sin `@SpringBootTest`, y comprueba que corre en milisegundos
 
 **Puntos extra:**
 
 - Añade una segunda implementación del repositorio que lea de JSON y elige con `@Qualifier` en la configuración
-- Rompe a propósito la regla: importa `jakarta.persistence` en el dominio y localiza el error antes de que lo cuente el compilador
+- Rompe a propósito la regla: importa `jakarta.persistence` en `models` y localiza el error antes de que lo cuente el compilador
 
 ---
 
@@ -318,10 +337,10 @@ public class RepositorioFunkosMemoria implements RepositorioFunkos
 
 | Concepto | Descripción |
 |----------|-------------|
-| **Capas** | Dominio, aplicación e infraestructura, con controladores al borde |
+| **Capas** | `models`, `repositories`, `services` y `controllers`, con el controlador en el borde |
 | **Regla de dependencias** | Las flechas siempre apuntan hacia el centro |
 | **DIP** | El negocio depende de interfaces, no de implementaciones |
-| **Repositorio como contrato** | Interfaz en el dominio, implementación en infraestructura |
+| **Repositorio como contrato** | Interfaz e implementación en `repositories`, el servicio solo ve la interfaz |
 | **Casos de uso** | Operaciones de negocio con nombre propio |
 | **DTOs y mappers** | La frontera que protege el modelo interno |
 | **Pruebas por capa** | Unidad para reglas, base real para persistencia, MockMvc para web |
