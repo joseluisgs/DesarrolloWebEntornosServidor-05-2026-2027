@@ -2,7 +2,7 @@
   - [1. Comprobar el entorno: JDK y JVM](#1-comprobar-el-entorno-jdk-y-jvm)
   - [2. Crear un proyecto](#2-crear-un-proyecto)
   - [3. Compilar y ejecutar](#3-compilar-y-ejecutar)
-  - [4. Dependencias en build.gradle.kts](#4-dependencias-en-buildgradlekts)
+  - [4. Dependencias: Gradle y Maven](#4-dependencias-gradle-y-maven)
   - [5. Tests](#5-tests)
   - [6. Docker](#6-docker)
   - [7. Git](#7-git)
@@ -179,9 +179,9 @@ java -jar build\libs\ProductosRest-0.0.1-SNAPSHOT.jar
 
 📌 **Ejemplo real:** cuando le pasas memoria extra a la aplicación antes de arrancar, en Linux y macOS se hace con `export JAVA_OPTS=-Xmx1024m` y en Windows con `$env:JAVA_OPTS="-Xmx1024m"`; Gradle la reenvía a la JVM que arranca el proyecto.
 
-## 4. Dependencias en build.gradle.kts
+## 4. Dependencias: Gradle y Maven
 
-Las librerías externas no se añaden con un comando, se declaran en el fichero `build.gradle.kts`. Cada bloque `dependencies` usa una configuración que dice para qué se necesita la librería. Este es el fichero que genera Initializr con los parámetros de la sección anterior:
+Las librerías externas no se añaden con un comando: en Gradle se declaran en `build.gradle.kts` y en Maven en el `pom.xml` (la explicación de ambos gestores está en el punto 3). Cada bloque `dependencies` usa una configuración que dice para qué se necesita la librería. Este es el `build.gradle.kts` que genera Initializr con los parámetros de la sección anterior:
 
 ```kotlin
 plugins {
@@ -240,6 +240,30 @@ Para mirar qué ha resuelto Gradle por debajo, se usan estos comandos:
 
 # Versiones de Java que detecta Gradle en el equipo
 .\gradlew.bat javaToolchains
+```
+
+### Maven
+
+```bash
+# Compilar, pasar los tests y empaquetar en target/
+mvn clean package
+
+# Solo los tests
+mvn test
+
+# Arrancar la aplicación de Spring Boot
+mvn spring-boot:run
+
+# Árbol de dependencias y descarga de todas ellas
+mvn dependency:tree
+mvn dependency:resolve
+
+# Compilar sin red o forzando la comprobación de versiones nuevas
+mvn -o package
+mvn -U clean package
+
+# Generar el wrapper si el proyecto no lo trae
+mvn wrapper:wrapper
 ```
 
 > 📝 **Nota:** Spring Boot trae su propio gestor de versiones y fija la versión de todo el ecosistema que acompaña a cada release. Por eso en el bloque `dependencies` no aparece ningún número al lado de los starters: la versión la pone el plugin de Spring Boot y así no se te desajusta ninguna librería.

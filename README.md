@@ -12,7 +12,7 @@ UD05. Desarrollo de servicios web en JVM. 2DAW. Curso 2026-2027
 0.  [Guía de supervivencia: JDK, JVM y Gradle](00-comandos.md)
 1.  [El mismo código, otro idioma: Java frente a C#](01-java-vs-csharp.md)
 2.  [POO y records en Java](02-poo-records.md)
-3.  [Lombok y comentarios en Java](03-lombok-javadoc.md)
+3.  [Gestión de paquetes y utilidades](03-lombok-javadoc.md)
 4.  [Ficheros y formatos de intercambio](04-ficheros.md)
 5.  [Streams y colecciones](05-streams-colecciones.md)
 6.  [Logging con SLF4J y Logback](06-logging.md)

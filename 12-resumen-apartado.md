@@ -4,7 +4,7 @@
     - [Guía de supervivencia](#guía-de-supervivencia)
     - [Java frente a C#](#java-frente-a-c)
     - [POO y records](#poo-y-records)
-    - [Lombok y Javadoc](#lombok-y-javadoc)
+    - [Gestión de paquetes y utilidades](#gestión-de-paquetes-y-utilidades)
     - [Ficheros y formatos](#ficheros-y-formatos)
     - [Streams y colecciones](#streams-y-colecciones)
     - [Logging](#logging)
@@ -43,7 +43,7 @@ graph TD
     A[Apdo. Bases de Java frente a C#] --> B[Guía de supervivencia]
     A --> C[Java frente a C#]
     A --> D[POO y records]
-    A --> I[Lombok y Javadoc]
+    A --> I[Gestión de paquetes y utilidades]
     A --> E[Ficheros y formatos]
     A --> F[Streams y colecciones]
     A --> J[Logging]
@@ -117,8 +117,11 @@ graph TD
 - **`sealed` y `permits`:** cierran la jerarquía y obligan a listar las subclases.
 - **`record`:** clase de datos inmutables con accessors sin `get`.
 
-### Lombok y Javadoc
+### Gestión de paquetes y utilidades
 
+- **Gradle:** `build.gradle.kts` declara los plugins, las dependencias y las tareas; las librerías se descargan desde `mavenCentral()` y se guardan en `~/.gradle/caches`.
+- **Maven:** `pom.xml` con coordenadas y ciclo de vida de fases (`compile`, `test`, `package`...); las librerías se guardan en `~/.m2/repository`.
+- **Wrapper:** `gradlew` / `gradlew.bat` en Gradle y `mvnw` / `mvnw.cmd` en Maven ejecutan la versión exacta del proyecto sin instalarla.
 - **Anotaciones de datos:** `@Data`, `@Getter` y `@Setter` generan los métodos de acceso de una clase con estado.
 - **`@Builder`:** construcción paso a paso de objetos con muchos campos opcionales.
 - **`@Slf4j`:** declara el `Logger` de la clase sin escribir la línea a mano.

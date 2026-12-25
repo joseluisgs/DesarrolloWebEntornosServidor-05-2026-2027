@@ -4,7 +4,7 @@
     - [Guía de supervivencia](#guía-de-supervivencia)
     - [Java frente a C#](#java-frente-a-c)
     - [POO y records](#poo-y-records)
-    - [Lombok y Javadoc](#lombok-y-javadoc)
+    - [Gestión de paquetes y utilidades](#gestión-de-paquetes-y-utilidades)
     - [Ficheros y formatos](#ficheros-y-formatos)
     - [Streams y colecciones](#streams-y-colecciones)
     - [Logging](#logging)
@@ -67,7 +67,7 @@ graph TD
     A --> A1[00 Guía de supervivencia]
     A --> A2[01 Java frente a C#]
     A --> A3[02 POO y records]
-    A --> A4[03 Lombok y Javadoc]
+    A --> A4[03 Gestión de paquetes y utilidades]
     A --> A5[04 Ficheros y formatos]
     A --> A6[05 Streams y colecciones]
     A --> A7[06 Logging]
@@ -160,8 +160,9 @@ graph TD
 - **Interfaz y abstracta:** contrato sin estado frente a contrato con estado.
 - **`sealed` y `record`:** jerarquías cerradas y clases de datos inmutables.
 
-### Lombok y Javadoc
+### Gestión de paquetes y utilidades
 
+- **Gradle y Maven:** dos gestores de construcción; declaras la librería en `build.gradle.kts` o en `pom.xml` y el gestor la descarga y la cachea.
 - **Anotaciones de datos:** `@Data`, `@Getter`, `@Setter` y `@Builder`.
 - **Javadoc:** `@param`, `@return` y `@throws` en cada método público.
 - **`gradlew javadoc`:** genera la documentación HTML del proyecto.
