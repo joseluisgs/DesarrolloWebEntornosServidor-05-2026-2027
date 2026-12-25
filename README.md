@@ -56,7 +56,7 @@ UD05. Desarrollo de servicios web en JVM. 2DAW. Curso 2026-2027
 
 ## Presentaciones
 
-- Parte 1: bases de Java frente a C# ([tema claro](presentaciones/UD05-1-claro.pdf), [tema oscuro](presentaciones/UD05-1-oscuro.pdf))
+- Parte 1: programación en Java ([tema claro](presentaciones/UD05-1-claro.pdf), [tema oscuro](presentaciones/UD05-1-oscuro.pdf))
 - Parte 2: servicios web con Spring Boot ([tema claro](presentaciones/UD05-2-claro.pdf), [tema oscuro](presentaciones/UD05-2-oscuro.pdf))
 
 ## Resultados de Aprendizaje y Criterios de Evaluación
