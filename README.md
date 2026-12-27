@@ -49,6 +49,10 @@ UD05. Desarrollo de servicios web en JVM. 2DAW. Curso 2026-2027
 34. [API Gateway](34-api-gateway.md)
 35. [Resumen](35-resumen.md)
 
+## Proyecto integrador
+Los proyectos realizados en clase:
+- [Proyecto integrador APIS](https://github.com/joseluisgs/TiendaDawApi-SpringBoot)
+
 ## Contenido en YouTube
 
 - Resumen (pendiente)
