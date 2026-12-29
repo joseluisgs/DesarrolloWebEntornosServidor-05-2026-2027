@@ -25,7 +25,7 @@ UD05. Desarrollo de servicios web en JVM. 2DAW. Curso 2026-2027
 
 ### Servicios web con Spring Boot
 
-13. [Servicios web y APIs REST](13-servicios-rest.md)
+13. [Servicios web y APIs REST](13-servicios-web-y-apis-rest.md)
 14. [Arquitectura de Spring: Tomcat, filtros y pipeline](14-spring-arquitectura.md)
 15. [Spring Web: controladores REST](15-spring-web.md)
 16. [Inyección de dependencias en Spring](16-di-spring.md)
